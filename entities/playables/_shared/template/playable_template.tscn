@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://b0xgkmowkq42d" path="res://entities/playables/_shared/template/PlayableTemplate.cs" id="1_2rvmf"]
 [ext_resource type="PackedScene" uid="uid://0bplhrw2y2sb" path="res://entities/_shared/components/health/entity_health_component.tscn" id="2_7cyin"]
 [ext_resource type="PackedScene" uid="uid://bu4usf3mj1v62" path="res://entities/playables/_shared/components/player_camera/playable_player_camera_component.tscn" id="2_tod5c"]
+[ext_resource type="PackedScene" uid="uid://y6u5a2l3l1fn" path="res://entities/playables/_shared/components/character_body_utils/playable_character_body_utils_component.tscn" id="2_x02h5"]
 [ext_resource type="PackedScene" uid="uid://delwqttoh53hd" path="res://entities/_shared/components/health_bar_3d/entity_health_bar_3d_component.tscn" id="3_2rvmf"]
 [ext_resource type="PackedScene" uid="uid://40npq34cblvt" path="res://entities/_shared/components/visible_on_screen_notifier/entity_visible_on_screen_notifier_component.tscn" id="3_04cer"]
+[ext_resource type="PackedScene" uid="uid://b8tk2me0jtn3m" path="res://entities/playables/_shared/components/rotation_handling_by_mouse/playable_rotation_handling_by_mouse_component.tscn" id="4_phef7"]
 [ext_resource type="PackedScene" uid="uid://c8254oheveesb" path="res://entities/_shared/components/status_receiver_hub/entity_status_receiver_hub_component.tscn" id="4_tod5c"]
 [ext_resource type="PackedScene" uid="uid://bb7010servmcu" path="res://entities/_shared/components/position_anchor_hub/entity_position_anchor_hub_component.tscn" id="5_7cyin"]
 [ext_resource type="PackedScene" uid="uid://b55x7ljcuehn" path="res://entities/playables/_shared/components/player_ui/playable_player_ui_component.tscn" id="8_2rvmf"]
@@ -25,6 +27,9 @@ script = ExtResource("1_2rvmf")
 
 [node name="Components" type="Node3D" parent="." unique_id=591826353]
 
+[node name="CharacterBodyUtils" parent="Components" unique_id=202273108 node_paths=PackedStringArray("PlayableCharacterBody") instance=ExtResource("2_x02h5")]
+PlayableCharacterBody = NodePath("../..")
+
 [node name="ForPlayer" type="Node3D" parent="Components" unique_id=1802680679]
 
 [node name="PlayerCamera" parent="Components/ForPlayer" unique_id=140275206 node_paths=PackedStringArray("PlayableBody", "CameraPivotSpringArm", "Camera3D") instance=ExtResource("2_tod5c")]
@@ -32,6 +37,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7373537, 0.6574365, 0)
 PlayableBody = NodePath("../../..")
 CameraPivotSpringArm = NodePath("CameraPivot")
 Camera3D = NodePath("CameraPivot/Camera")
+
+[node name="RotationHandlingByMouse" parent="Components/ForPlayer" unique_id=1529248689 node_paths=PackedStringArray("PlayableBody") instance=ExtResource("4_phef7")]
+PlayableBody = NodePath("../../..")
 
 [node name="ForOtherPlayers" type="Node3D" parent="Components" unique_id=534412072]
 
@@ -63,6 +71,8 @@ ModelCenterAnchor = NodePath("ModelCenterAnchor")
 AnchorsToCheckIfEntityModelSeesAoE = [NodePath("ModelCenterAnchor")]
 
 [node name="ModelCenterAnchor" type="Marker3D" parent="Components/GameMechanicsSupport/PositionAnchorHub" unique_id=1429317659]
+
+[node name="Capabilities" type="Node3D" parent="Components" unique_id=298677735]
 
 [node name="UI" type="Control" parent="Components" unique_id=567258042]
 layout_mode = 3
