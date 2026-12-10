@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CollisionMaskLibraryDatabase" format=3 uid="uid://ca7g7uk6k1b8d"]
+
+[ext_resource type="Script" uid="uid://8mjgn3r6dupd" path="res://libraries/collision_mask/database/CollisionMaskLibraryDatabase.cs" id="1_nqyy1"]
+
+[resource]
+script = ExtResource("1_nqyy1")
+EntitiesAndObstacles = 3
+Entities = 1
+Obstacles = 2
+metadata/_custom_type_script = "uid://8mjgn3r6dupd"

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c5k8aldwoo6wm"]
+
+[ext_resource type="PackedScene" uid="uid://bk0l1pqky6xip" path="res://bullets/projectile/projectile_bullet.tscn" id="1_4iymh"]
+[ext_resource type="Script" uid="uid://cpnh3w7ck30kc" path="res://entities/playables/_shared/components/weapons/test_arcing_projectile_weapon_1/bullet/PlayableTestArcingProjectileWeapon1Bullet.cs" id="2_nbfk3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_epxd5"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_epxd5"]
+
+[node name="PlayableTestArcingProjectileWeapon1Bullet" unique_id=1668462563 instance=ExtResource("1_4iymh")]
+script = ExtResource("2_nbfk3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="0" unique_id=495978882]
+mesh = SubResource("SphereMesh_epxd5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=367395513]
+shape = SubResource("SphereShape3D_epxd5")

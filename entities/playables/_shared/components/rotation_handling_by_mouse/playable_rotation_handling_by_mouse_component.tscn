@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b8tk2me0jtn3m"]
+
+[ext_resource type="Script" uid="uid://ckpt62ty6ivya" path="res://entities/playables/_shared/components/rotation_handling_by_mouse/PlayableRotationHandlingByMouseComponent.cs" id="1_d0qgk"]
+
+[node name="PlayableRotationHandlingByMouseComponent" type="Node" unique_id=1529248689]
+script = ExtResource("1_d0qgk")

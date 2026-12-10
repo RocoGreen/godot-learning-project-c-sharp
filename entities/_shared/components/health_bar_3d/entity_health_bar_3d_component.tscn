@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://delwqttoh53hd"]
+
+[ext_resource type="Script" uid="uid://dbs67434w4hxf" path="res://entities/_shared/components/health_bar_3d/EntityHealthBar3DComponent.cs" id="1_5ppqw"]
+[ext_resource type="Shader" uid="uid://dvjfh644cuj7e" path="res://addons/progress_bar_3d/progress_bar_3d_unshaded_no_shadows_no_depth_test.gdshader" id="1_r2pul"]
+[ext_resource type="Script" uid="uid://biua43hwgmmci" path="res://addons/progress_bar_3d/progress_bar_3d.gd" id="2_5ppqw"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_48lnx"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_r2pul")
+shader_parameter/background_color = Color(0, 0, 0, 1)
+shader_parameter/progress_color = Color(0, 1, 0, 1)
+shader_parameter/progress_value = 0.5
+shader_parameter/billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_p5i8c"]
+resource_local_to_scene = true
+material = SubResource("ShaderMaterial_48lnx")
+size = Vector2(1, 0.1)
+
+[node name="EntityHealthBar3DComponent" type="Node3D" unique_id=561903149 node_paths=PackedStringArray("ProgressBar3D", "HealthLabel3D")]
+script = ExtResource("1_5ppqw")
+ProgressBar3D = NodePath("ProgressBar3D")
+HealthLabel3D = NodePath("HealthLabel3D")
+
+[node name="HealthLabel3D" type="Label3D" parent="." unique_id=16476130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19378418, 0)
+billboard = 1
+text = "000 / 000"
+
+[node name="ProgressBar3D" type="MeshInstance3D" parent="." unique_id=843801579]
+mesh = SubResource("QuadMesh_p5i8c")
+script = ExtResource("2_5ppqw")
+value = 100.0
+max_value = 200.0
+metadata/_custom_type_script = "uid://biua43hwgmmci"

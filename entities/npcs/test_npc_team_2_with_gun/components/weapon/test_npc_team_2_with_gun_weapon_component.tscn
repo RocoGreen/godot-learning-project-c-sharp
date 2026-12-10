@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://btnmqcm1u0irq"]
+
+[ext_resource type="Script" uid="uid://brkaliarmy7wk" path="res://entities/npcs/test_npc_team_2_with_gun/components/weapon/TestNpcTeam2WithGunWeaponComponent.cs" id="1_0m8al"]
+
+[node name="TestNPCTeam2WithGunWeaponComponent" type="Node3D" unique_id=1641108457 node_paths=PackedStringArray("FireRateTimer")]
+script = ExtResource("1_0m8al")
+FireRateTimer = NodePath("FireRateTimer")
+
+[node name="FireRateTimer" type="Timer" parent="." unique_id=1679960541]
+process_callback = 0
+wait_time = 0.5
+autostart = true

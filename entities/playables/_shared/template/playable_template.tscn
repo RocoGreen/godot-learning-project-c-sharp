@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://cbtx8bkpfpww6"]
+
+[ext_resource type="Script" uid="uid://b0xgkmowkq42d" path="res://entities/playables/_shared/template/PlayableTemplate.cs" id="1_2rvmf"]
+[ext_resource type="PackedScene" uid="uid://0bplhrw2y2sb" path="res://entities/_shared/components/health/entity_health_component.tscn" id="2_7cyin"]
+[ext_resource type="PackedScene" uid="uid://bu4usf3mj1v62" path="res://entities/playables/_shared/components/player_camera/playable_player_camera_component.tscn" id="2_tod5c"]
+[ext_resource type="PackedScene" uid="uid://delwqttoh53hd" path="res://entities/_shared/components/health_bar_3d/entity_health_bar_3d_component.tscn" id="3_2rvmf"]
+[ext_resource type="PackedScene" uid="uid://40npq34cblvt" path="res://entities/_shared/components/visible_on_screen_notifier/entity_visible_on_screen_notifier_component.tscn" id="3_04cer"]
+[ext_resource type="PackedScene" uid="uid://c8254oheveesb" path="res://entities/_shared/components/status_receiver_hub/entity_status_receiver_hub_component.tscn" id="4_tod5c"]
+[ext_resource type="PackedScene" uid="uid://bb7010servmcu" path="res://entities/_shared/components/position_anchor_hub/entity_position_anchor_hub_component.tscn" id="5_7cyin"]
+[ext_resource type="PackedScene" uid="uid://b55x7ljcuehn" path="res://entities/playables/_shared/components/player_ui/playable_player_ui_component.tscn" id="8_2rvmf"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7cyin"]
+resource_local_to_scene = true
+albedo_color = Color(0.9429742, 0.88096434, 0.3094349, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_epxd5"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_7cyin")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bogoe"]
+
+[node name="PlayableTemplate" type="CharacterBody3D" unique_id=320586784]
+collision_mask = 3
+script = ExtResource("1_2rvmf")
+
+[node name="Components" type="Node3D" parent="." unique_id=591826353]
+
+[node name="ForPlayer" type="Node3D" parent="Components" unique_id=1802680679]
+
+[node name="PlayerCamera" parent="Components/ForPlayer" unique_id=140275206 node_paths=PackedStringArray("PlayableBody", "CameraPivotSpringArm", "Camera3D") instance=ExtResource("2_tod5c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7373537, 0.6574365, 0)
+PlayableBody = NodePath("../../..")
+CameraPivotSpringArm = NodePath("CameraPivot")
+Camera3D = NodePath("CameraPivot/Camera")
+
+[node name="ForOtherPlayers" type="Node3D" parent="Components" unique_id=534412072]
+
+[node name="HealthBar3D" parent="Components/ForOtherPlayers" unique_id=561903149 node_paths=PackedStringArray("EntityBody", "HealthComponent") instance=ExtResource("3_2rvmf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3432348, 0)
+EntityBody = NodePath("../../..")
+HealthComponent = NodePath("../../InteractionWithGame/Health")
+HealthRemainingColor = Color(0.58745444, 0.8802746, 0.9618811, 1)
+
+[node name="InteractionWithGame" type="Node3D" parent="Components" unique_id=1565281463]
+
+[node name="Health" parent="Components/InteractionWithGame" unique_id=891592738 node_paths=PackedStringArray("EntityBody") instance=ExtResource("2_7cyin")]
+CurrentHealth = 500.0
+MaximumHealth = 500.0
+EntityBody = NodePath("../../..")
+
+[node name="GameMechanicsSupport" type="Node3D" parent="Components" unique_id=382449202]
+
+[node name="VisibleOnScreenNotifier" parent="Components/GameMechanicsSupport" unique_id=102989158 node_paths=PackedStringArray("EntityBody") instance=ExtResource("3_04cer")]
+aabb = AABB(-0.5140083, -1, -0.51746595, 1.0280166, 2, 1.0349319)
+EntityBody = NodePath("../../..")
+
+[node name="StatusReceiverHub" parent="Components/GameMechanicsSupport" unique_id=958432370 node_paths=PackedStringArray("EntityBody") instance=ExtResource("4_tod5c")]
+EntityBody = NodePath("../../..")
+
+[node name="PositionAnchorHub" parent="Components/GameMechanicsSupport" unique_id=761086079 node_paths=PackedStringArray("EntityBody", "ModelCenterAnchor", "AnchorsToCheckIfEntityModelSeesAoE") instance=ExtResource("5_7cyin")]
+EntityBody = NodePath("../../..")
+ModelCenterAnchor = NodePath("ModelCenterAnchor")
+AnchorsToCheckIfEntityModelSeesAoE = [NodePath("ModelCenterAnchor")]
+
+[node name="ModelCenterAnchor" type="Marker3D" parent="Components/GameMechanicsSupport/PositionAnchorHub" unique_id=1429317659]
+
+[node name="UI" type="Control" parent="Components" unique_id=567258042]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerUI" parent="Components/UI" unique_id=42951505 node_paths=PackedStringArray("HealthComponent") instance=ExtResource("8_2rvmf")]
+layout_mode = 1
+HealthComponent = NodePath("../../InteractionWithGame/Health")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1642893437]
+mesh = SubResource("CapsuleMesh_epxd5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1662815740]
+shape = SubResource("CapsuleShape3D_bogoe")

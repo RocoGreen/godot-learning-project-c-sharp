@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://donqy4ls75gbj"]
+
+[ext_resource type="Script" uid="uid://o0ky6v6t2x80" path="res://entities/_shared/components/status_receiver_hub/statuses/damage_boost/EntityDamageBoostStatusReceiver.cs" id="1_1xnlv"]
+
+[node name="EntityDamageBoostStatusReceiver" type="Node" unique_id=1324699338]
+script = ExtResource("1_1xnlv")

@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://c8254oheveesb"]
+
+[ext_resource type="Script" uid="uid://djxegsipbtcsh" path="res://entities/_shared/components/status_receiver_hub/EntityStatusReceiverHubComponent.cs" id="1_um3rf"]
+[ext_resource type="PackedScene" uid="uid://donqy4ls75gbj" path="res://entities/_shared/components/status_receiver_hub/status_receivers/damage_boost/entity_damage_boost_status_receiver.tscn" id="2_cgiwy"]
+
+[node name="EntityStatusReceiverHubComponent" type="Node" unique_id=958432370 node_paths=PackedStringArray("DamageBoostReceiver")]
+script = ExtResource("1_um3rf")
+DamageBoostReceiver = NodePath("Receivers/DamageBoost")
+
+[node name="Receivers" type="Node" parent="." unique_id=2004916616]
+
+[node name="DamageBoost" parent="Receivers" unique_id=1324699338 node_paths=PackedStringArray("Hub") instance=ExtResource("2_cgiwy")]
+Hub = NodePath("../..")

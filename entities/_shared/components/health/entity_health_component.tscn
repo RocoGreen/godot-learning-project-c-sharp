@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://0bplhrw2y2sb"]
+
+[ext_resource type="Script" uid="uid://ck88h3raneh27" path="res://entities/_shared/components/health/EntityHealthComponent.cs" id="1_wbfps"]
+
+[node name="EntityHealthComponent" type="Node" unique_id=891592738]
+script = ExtResource("1_wbfps")

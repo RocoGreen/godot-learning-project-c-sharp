@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://34kl2hpcaelp"]
+
+[ext_resource type="Script" uid="uid://bntolafuoqfk" path="res://entities/npcs/test_npc_team_2/TestNpcTeam2.cs" id="1_ejk40"]
+[ext_resource type="PackedScene" uid="uid://delwqttoh53hd" path="res://entities/_shared/components/health_bar_3d/entity_health_bar_3d_component.tscn" id="2_62nak"]
+[ext_resource type="PackedScene" uid="uid://0bplhrw2y2sb" path="res://entities/_shared/components/health/entity_health_component.tscn" id="3_23m24"]
+[ext_resource type="PackedScene" uid="uid://40npq34cblvt" path="res://entities/_shared/components/visible_on_screen_notifier/entity_visible_on_screen_notifier_component.tscn" id="4_wirg8"]
+[ext_resource type="PackedScene" uid="uid://c8254oheveesb" path="res://entities/_shared/components/status_receiver_hub/entity_status_receiver_hub_component.tscn" id="5_euhct"]
+[ext_resource type="PackedScene" uid="uid://bb7010servmcu" path="res://entities/_shared/components/position_anchor_hub/entity_position_anchor_hub_component.tscn" id="6_w7a6i"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g6p6q"]
+albedo_color = Color(0.91811496, 0.6798815, 0, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_cfett"]
+material = SubResource("StandardMaterial3D_g6p6q")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g1xig"]
+
+[node name="TestNPCTeam2" type="StaticBody3D" unique_id=799448144 node_paths=PackedStringArray("HealthComponent", "PositionAnchorHubComponent", "StatusReceiverHubComponent")]
+collision_mask = 3
+script = ExtResource("1_ejk40")
+HealthComponent = NodePath("Components/InteractionWithGame/EntityHealthComponent")
+PositionAnchorHubComponent = NodePath("Components/GameMechanicsSupport/EntityPositionAnchorHubComponent")
+StatusReceiverHubComponent = NodePath("Components/GameMechanicsSupport/EntityStatusReceiverHubComponent")
+
+[node name="Components" type="Node3D" parent="." unique_id=87530409]
+
+[node name="ForPlayers" type="Node3D" parent="Components" unique_id=1177084883]
+
+[node name="EntityHealthBar3DComponent" parent="Components/ForPlayers" unique_id=561903149 node_paths=PackedStringArray("EntityBody", "HealthComponent") instance=ExtResource("2_62nak")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3432348, 0)
+EntityBody = NodePath("../../..")
+HealthComponent = NodePath("../../InteractionWithGame/EntityHealthComponent")
+HealthRemainingColor = Color(0.31362206, 0.95596164, 0.71577996, 1)
+
+[node name="InteractionWithGame" type="Node3D" parent="Components" unique_id=1291021136]
+
+[node name="EntityHealthComponent" parent="Components/InteractionWithGame" unique_id=891592738 node_paths=PackedStringArray("EntityBody") instance=ExtResource("3_23m24")]
+CurrentHealth = 1000.0
+MaximumHealth = 1000.0
+EntityBody = NodePath("../../..")
+
+[node name="GameMechanicsSupport" type="Node3D" parent="Components" unique_id=1541101070]
+
+[node name="EntityVisibleOnScreenNotifierComponent" parent="Components/GameMechanicsSupport" unique_id=102989158 node_paths=PackedStringArray("EntityBody") instance=ExtResource("4_wirg8")]
+aabb = AABB(-0.5140083, -1, -0.51746595, 1.0280166, 2, 1.0349319)
+EntityBody = NodePath("../../..")
+
+[node name="EntityStatusReceiverHubComponent" parent="Components/GameMechanicsSupport" unique_id=958432370 node_paths=PackedStringArray("EntityBody") instance=ExtResource("5_euhct")]
+EntityBody = NodePath("../../..")
+
+[node name="EntityPositionAnchorHubComponent" parent="Components/GameMechanicsSupport" unique_id=761086079 node_paths=PackedStringArray("EntityBody", "ModelCenterAnchor", "AnchorsToCheckIfEntityModelSeesAoE") instance=ExtResource("6_w7a6i")]
+EntityBody = NodePath("../../..")
+ModelCenterAnchor = NodePath("ModelCenterAnchor")
+AnchorsToCheckIfEntityModelSeesAoE = [null]
+
+[node name="ModelCenterAnchor" type="Marker3D" parent="Components/GameMechanicsSupport/EntityPositionAnchorHubComponent" unique_id=1889103170]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1422854094]
+mesh = SubResource("CapsuleMesh_cfett")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=39748430]
+shape = SubResource("CapsuleShape3D_g1xig")
+
+[node name="TeamIndicatorLabel3D" type="Label3D" parent="." unique_id=1236763490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8552403, 0)
+billboard = 1
+text = "TEAM 2"

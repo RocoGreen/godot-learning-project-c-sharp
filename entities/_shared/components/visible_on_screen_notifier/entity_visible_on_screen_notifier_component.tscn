@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://40npq34cblvt"]
+
+[ext_resource type="Script" uid="uid://di66jtevidpvw" path="res://entities/_shared/components/visible_on_screen_notifier/EntityVisibleOnScreenNotifierComponent.cs" id="1_tu8vp"]
+
+[node name="EntityVisibleOnScreenNotifierComponent" type="VisibleOnScreenNotifier3D" unique_id=102989158]
+script = ExtResource("1_tu8vp")

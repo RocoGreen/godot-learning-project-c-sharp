@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bufh1p3e4gcg1"]
+
+[ext_resource type="Script" uid="uid://cqovb784cg61f" path="res://entities/playables/_shared/components/weapons/test_arcing_projectile_weapon_1/PlayableTestArcingProjectileWeapon1Component.cs" id="1_fw7oh"]
+[ext_resource type="PackedScene" uid="uid://c5k8aldwoo6wm" path="res://entities/playables/_shared/components/weapons/test_arcing_projectile_weapon_1/bullet/playable_test_arcing_projectile_weapon_1_bullet.tscn" id="2_0eiw2"]
+
+[node name="PlayableTestArcingProjectileWeapon1Component" type="Node3D" unique_id=924615757]
+script = ExtResource("1_fw7oh")
+_bulletScene = ExtResource("2_0eiw2")

@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://b72yhyipyx52"]
+
+[ext_resource type="Script" uid="uid://d82dfn2ek42n" path="res://entities/npcs/test_npc_team_2_with_gun/TestNpcTeam2WithGun.cs" id="1_6ujyb"]
+[ext_resource type="PackedScene" uid="uid://delwqttoh53hd" path="res://entities/_shared/components/health_bar_3d/entity_health_bar_3d_component.tscn" id="2_6ujyb"]
+[ext_resource type="PackedScene" uid="uid://0bplhrw2y2sb" path="res://entities/_shared/components/health/entity_health_component.tscn" id="3_6k61l"]
+[ext_resource type="PackedScene" uid="uid://40npq34cblvt" path="res://entities/_shared/components/visible_on_screen_notifier/entity_visible_on_screen_notifier_component.tscn" id="4_1sa5a"]
+[ext_resource type="PackedScene" uid="uid://c8254oheveesb" path="res://entities/_shared/components/status_receiver_hub/entity_status_receiver_hub_component.tscn" id="5_05xy4"]
+[ext_resource type="PackedScene" uid="uid://bb7010servmcu" path="res://entities/_shared/components/position_anchor_hub/entity_position_anchor_hub_component.tscn" id="6_2l6fs"]
+[ext_resource type="PackedScene" uid="uid://btnmqcm1u0irq" path="res://entities/npcs/test_npc_team_2_with_gun/components/weapon/test_npc_team_2_with_gun_weapon_component.tscn" id="8_6k61l"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b5igm"]
+albedo_color = Color(0.9536664, 0.63975745, 0.45305586, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_epxd5"]
+material = SubResource("StandardMaterial3D_b5igm")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_epxd5"]
+
+[node name="TestNPCTeam2WithGun" type="StaticBody3D" unique_id=799448144]
+collision_mask = 3
+script = ExtResource("1_6ujyb")
+
+[node name="Components" type="Node3D" parent="." unique_id=87530409]
+
+[node name="ForPlayers" type="Node3D" parent="Components" unique_id=1177084883]
+
+[node name="EntityHealthBar3DComponent" parent="Components/ForPlayers" unique_id=561903149 node_paths=PackedStringArray("EntityBody", "HealthComponent") instance=ExtResource("2_6ujyb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3432348, 0)
+EntityBody = NodePath("../../..")
+HealthComponent = NodePath("../../InteractionWithGame/EntityHealthComponent")
+HealthRemainingColor = Color(0.79638803, 0.82221204, 0.9354878, 1)
+
+[node name="InteractionWithGame" type="Node3D" parent="Components" unique_id=1291021136]
+
+[node name="EntityHealthComponent" parent="Components/InteractionWithGame" unique_id=891592738 node_paths=PackedStringArray("EntityBody") instance=ExtResource("3_6k61l")]
+CurrentHealth = 1000.0
+MaximumHealth = 1000.0
+EntityBody = NodePath("../../..")
+
+[node name="GameMechanicsSupport" type="Node3D" parent="Components" unique_id=1541101070]
+
+[node name="EntityVisibleOnScreenNotifierComponent" parent="Components/GameMechanicsSupport" unique_id=102989158 node_paths=PackedStringArray("EntityBody") instance=ExtResource("4_1sa5a")]
+aabb = AABB(-0.5140083, -1, -0.51746595, 1.0280166, 2, 1.0349319)
+EntityBody = NodePath("../../..")
+
+[node name="EntityStatusReceiverHubComponent" parent="Components/GameMechanicsSupport" unique_id=958432370 node_paths=PackedStringArray("EntityBody") instance=ExtResource("5_05xy4")]
+EntityBody = NodePath("../../..")
+
+[node name="EntityPositionAnchorHubComponent" parent="Components/GameMechanicsSupport" unique_id=761086079 node_paths=PackedStringArray("EntityBody", "ModelCenterAnchor", "AnchorsToCheckIfEntityModelSeesAoE") instance=ExtResource("6_2l6fs")]
+EntityBody = NodePath("../../..")
+ModelCenterAnchor = NodePath("ModelCenterAnchor")
+AnchorsToCheckIfEntityModelSeesAoE = [null]
+
+[node name="ModelCenterAnchor" type="Marker3D" parent="Components/GameMechanicsSupport/EntityPositionAnchorHubComponent" unique_id=1889103170]
+
+[node name="Capabilities" type="Node3D" parent="Components" unique_id=1846022312]
+
+[node name="TestNPCTeam2WithGunWeaponComponent" parent="Components/Capabilities" unique_id=1641108457 node_paths=PackedStringArray("TestNPCTeam2WithGun", "BulletSpawnTransformAnchorMarker3D") instance=ExtResource("8_6k61l")]
+TestNPCTeam2WithGun = NodePath("../../..")
+BulletSpawnTransformAnchorMarker3D = NodePath("BulletTransformAnchorMarker3D")
+
+[node name="BulletTransformAnchorMarker3D" type="Marker3D" parent="Components/Capabilities/TestNPCTeam2WithGunWeaponComponent" unique_id=430053243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6767657, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1422854094]
+mesh = SubResource("CapsuleMesh_epxd5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=39748430]
+shape = SubResource("CapsuleShape3D_epxd5")
+
+[node name="TeamIndicatorLabel3D" type="Label3D" parent="." unique_id=508511988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8552403, 0)
+billboard = 1
+text = "TEAM 2"

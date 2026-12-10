@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://cahngd0j6sa0o"]
+
+[ext_resource type="Script" uid="uid://bakwvypwcfvey" path="res://entities/playables/test_playable_1/TestPlayable1.cs" id="1_bhyms"]
+[ext_resource type="PackedScene" uid="uid://y6u5a2l3l1fn" path="res://entities/playables/_shared/components/character_body_utils/playable_character_body_utils_component.tscn" id="2_cnxcp"]
+[ext_resource type="PackedScene" uid="uid://bu4usf3mj1v62" path="res://entities/playables/_shared/components/player_camera/playable_player_camera_component.tscn" id="2_cvnqt"]
+[ext_resource type="PackedScene" uid="uid://delwqttoh53hd" path="res://entities/_shared/components/health_bar_3d/entity_health_bar_3d_component.tscn" id="3_cnxcp"]
+[ext_resource type="PackedScene" uid="uid://b8tk2me0jtn3m" path="res://entities/playables/_shared/components/rotation_handling_by_mouse/playable_rotation_handling_by_mouse_component.tscn" id="3_cvnqt"]
+[ext_resource type="PackedScene" uid="uid://0bplhrw2y2sb" path="res://entities/_shared/components/health/entity_health_component.tscn" id="4_emkyp"]
+[ext_resource type="PackedScene" uid="uid://40npq34cblvt" path="res://entities/_shared/components/visible_on_screen_notifier/entity_visible_on_screen_notifier_component.tscn" id="5_bhyms"]
+[ext_resource type="PackedScene" uid="uid://c8254oheveesb" path="res://entities/_shared/components/status_receiver_hub/entity_status_receiver_hub_component.tscn" id="6_m673k"]
+[ext_resource type="PackedScene" uid="uid://bb7010servmcu" path="res://entities/_shared/components/position_anchor_hub/entity_position_anchor_hub_component.tscn" id="7_fge3p"]
+[ext_resource type="PackedScene" uid="uid://b55x7ljcuehn" path="res://entities/playables/_shared/components/player_ui/playable_player_ui_component.tscn" id="8_un7j1"]
+[ext_resource type="PackedScene" uid="uid://bufh1p3e4gcg1" path="res://entities/playables/_shared/components/weapons/test_arcing_projectile_weapon_1/playable_test_arcing_projectile_weapon_1_component.tscn" id="10_emkyp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7cyin"]
+resource_local_to_scene = true
+albedo_color = Color(0.9429742, 0.88096434, 0.3094349, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_epxd5"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_7cyin")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bogoe"]
+
+[node name="TestPlayable1" type="CharacterBody3D" unique_id=320586784]
+collision_mask = 3
+script = ExtResource("1_bhyms")
+
+[node name="Components" type="Node3D" parent="." unique_id=591826353]
+
+[node name="CharacterBodyUtils" parent="Components" unique_id=202273108 node_paths=PackedStringArray("PlayableCharacterBody") instance=ExtResource("2_cnxcp")]
+PlayableCharacterBody = NodePath("../..")
+
+[node name="ForPlayer" type="Node3D" parent="Components" unique_id=1802680679]
+
+[node name="PlayerCamera" parent="Components/ForPlayer" unique_id=140275206 node_paths=PackedStringArray("PlayableBody", "CameraPivotSpringArm", "Camera3D") instance=ExtResource("2_cvnqt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7373537, 0.6574365, 0)
+PlayableBody = NodePath("../../..")
+CameraPivotSpringArm = NodePath("CameraPivot")
+Camera3D = NodePath("CameraPivot/Camera")
+
+[node name="PlayableRotationHandlingByMouseComponent" parent="Components/ForPlayer" unique_id=1529248689 node_paths=PackedStringArray("PlayableBody") instance=ExtResource("3_cvnqt")]
+PlayableBody = NodePath("../../..")
+
+[node name="ForOtherPlayers" type="Node3D" parent="Components" unique_id=534412072]
+
+[node name="HealthBar3D" parent="Components/ForOtherPlayers" unique_id=561903149 node_paths=PackedStringArray("EntityBody", "HealthComponent") instance=ExtResource("3_cnxcp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3432348, 0)
+EntityBody = NodePath("../../..")
+HealthComponent = NodePath("../../InteractionWithGame/Health")
+HealthRemainingColor = Color(0.58745444, 0.8802746, 0.9618811, 1)
+
+[node name="InteractionWithGame" type="Node3D" parent="Components" unique_id=1565281463]
+
+[node name="Health" parent="Components/InteractionWithGame" unique_id=891592738 node_paths=PackedStringArray("EntityBody") instance=ExtResource("4_emkyp")]
+CurrentHealth = 500.0
+MaximumHealth = 500.0
+EntityBody = NodePath("../../..")
+
+[node name="GameMechanicsSupport" type="Node3D" parent="Components" unique_id=382449202]
+
+[node name="VisibleOnScreenNotifier" parent="Components/GameMechanicsSupport" unique_id=102989158 node_paths=PackedStringArray("EntityBody") instance=ExtResource("5_bhyms")]
+aabb = AABB(-0.5140083, -1, -0.51746595, 1.0280166, 2, 1.0349319)
+EntityBody = NodePath("../../..")
+
+[node name="StatusReceiverHub" parent="Components/GameMechanicsSupport" unique_id=958432370 node_paths=PackedStringArray("EntityBody") instance=ExtResource("6_m673k")]
+EntityBody = NodePath("../../..")
+
+[node name="PositionAnchorHub" parent="Components/GameMechanicsSupport" unique_id=761086079 node_paths=PackedStringArray("EntityBody", "ModelCenterAnchor", "AnchorsToCheckIfEntityModelSeesAoE") instance=ExtResource("7_fge3p")]
+EntityBody = NodePath("../../..")
+ModelCenterAnchor = NodePath("ModelCenterAnchor")
+AnchorsToCheckIfEntityModelSeesAoE = [NodePath("ModelCenterAnchor")]
+
+[node name="ModelCenterAnchor" type="Marker3D" parent="Components/GameMechanicsSupport/PositionAnchorHub" unique_id=590749761]
+
+[node name="Capabilities" type="Node3D" parent="Components" unique_id=1917165010]
+
+[node name="TestArcingProjectileWeapon1" parent="Components/Capabilities" unique_id=924615757 node_paths=PackedStringArray("PlayableBody", "PlayerCameraComponent", "BulletSpawnPositionAnchorMarker3D") instance=ExtResource("10_emkyp")]
+PlayableBody = NodePath("../../..")
+PlayerCameraComponent = NodePath("../../ForPlayer/PlayerCamera")
+BulletSpawnPositionAnchorMarker3D = NodePath("BulletSpawnPositionAnchorMarker3D")
+
+[node name="BulletSpawnPositionAnchorMarker3D" type="Marker3D" parent="Components/Capabilities/TestArcingProjectileWeapon1" unique_id=1426778135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.71693635, 0, 0)
+
+[node name="UI" type="Control" parent="Components" unique_id=567258042]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PlayerUI" parent="Components/UI" unique_id=42951505 node_paths=PackedStringArray("HealthComponent") instance=ExtResource("8_un7j1")]
+layout_mode = 1
+HealthComponent = NodePath("../../InteractionWithGame/Health")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1642893437]
+mesh = SubResource("CapsuleMesh_epxd5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1662815740]
+shape = SubResource("CapsuleShape3D_bogoe")

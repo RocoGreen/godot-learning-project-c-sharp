@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bb7010servmcu"]
+
+[ext_resource type="Script" uid="uid://dgm70cu2kjymu" path="res://entities/_shared/components/position_anchor_hub/EntityPositionAnchorHubComponent.cs" id="1_biug8"]
+
+[node name="EntityPositionAnchorHubComponent" type="Node3D" unique_id=761086079]
+script = ExtResource("1_biug8")

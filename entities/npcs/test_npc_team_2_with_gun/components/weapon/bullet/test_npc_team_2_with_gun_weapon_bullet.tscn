@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://b1drpeod5pich"]
+
+[ext_resource type="PackedScene" uid="uid://bk0l1pqky6xip" path="res://bullets/projectile/projectile_bullet.tscn" id="1_8nljo"]
+[ext_resource type="Script" uid="uid://b6t5qp1hxw484" path="res://entities/npcs/test_npc_team_2_with_gun/components/weapon/bullet/TestNpcTeam2WithGunWeaponBullet.cs" id="2_68l3v"]
+[ext_resource type="Resource" uid="uid://dnxmknc186l01" path="res://entities/_shared/components/health/change_request/requester_source/placeholder/placeholder_entity_health_change_requester_source.tres" id="3_68l3v"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6k61l"]
+albedo_color = Color(0.9354664, 0.20382342, 0.5136609, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_epxd5"]
+material = SubResource("StandardMaterial3D_6k61l")
+radius = 0.25
+height = 0.5
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bogoe"]
+radius = 0.25
+
+[node name="TestNPCTeam2WithGunWeaponBullet" unique_id=1668462563 instance=ExtResource("1_8nljo")]
+script = ExtResource("2_68l3v")
+PlaceholderHealthChangeRequesterSource = ExtResource("3_68l3v")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="0" unique_id=613133083]
+mesh = SubResource("SphereMesh_epxd5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=1761213186]
+shape = SubResource("SphereShape3D_bogoe")

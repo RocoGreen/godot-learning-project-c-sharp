@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="EntityStatusRequesterSource" format=3 uid="uid://o1b88i4djsha"]
+
+[ext_resource type="Script" uid="uid://djyteyoqk62xn" path="res://entities/_shared/components/status_receiver_hub/status_receivers/_shared/status_request/requester_source/EntityStatusRequesterSource.cs" id="1_0sqmr"]
+
+[resource]
+script = ExtResource("1_0sqmr")
+metadata/_custom_type_script = "uid://djyteyoqk62xn"

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bk0l1pqky6xip"]
+
+[ext_resource type="Script" uid="uid://bdwmwq4aqjtkt" path="res://bullets/projectile/ProjectileBullet.cs" id="1_nav1o"]
+
+[node name="ProjectileBullet" type="CharacterBody3D" unique_id=1668462563]
+top_level = true
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("1_nav1o")

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bu4usf3mj1v62"]
+
+[ext_resource type="Script" uid="uid://ebjv688of0rw" path="res://entities/playables/_shared/components/player_camera/PlayablePlayerCameraComponent.cs" id="1_a2vfr"]
+
+[node name="PlayablePlayerCameraComponent" type="Marker3D" unique_id=140275206 node_paths=PackedStringArray("_cameraPivotSpringArm", "_camera3D")]
+script = ExtResource("1_a2vfr")
+_cameraPivotSpringArm = NodePath("CameraPivot")
+_camera3D = NodePath("CameraPivot/Camera")
+
+[node name="CameraPivot" type="SpringArm3D" parent="." unique_id=1474492634]
+unique_name_in_owner = true
+collision_mask = 3
+spring_length = 3.0
+
+[node name="Camera" type="Camera3D" parent="CameraPivot" unique_id=512154694]
+unique_name_in_owner = true
+current = true
