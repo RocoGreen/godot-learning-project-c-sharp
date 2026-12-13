@@ -32,9 +32,9 @@ void fragment() {
 	vec2 border = vec2(0.01, 0.1);
 
 	vec2 mask2 = step(border, UV) * step(UV, 1.0-border);
-    float mask = mask2.x*mask2.y;
+	float mask = mask2.x*mask2.y;
 
-    float blend = ((UV.x - progress_value) <= 0.0 ? 1.0 : 0.0) * mask;
-    vec4 fragColor = progress_color*blend + background_color*(1.0-blend);
+	float blend = ((UV.x - progress_value) <= 0.0 ? 1.0 : 0.0) * mask;
+	vec4 fragColor = progress_color*blend + background_color*(1.0-blend);
 	ALBEDO = fragColor.rgb;
 }

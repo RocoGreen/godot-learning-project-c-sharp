@@ -1,8 +1,8 @@
-[gd_scene load_steps=17 format=3 uid="uid://r8ph1bmqpfcp"]
+[gd_scene format=3 uid="uid://r8ph1bmqpfcp"]
 
-[ext_resource type="Script" path="res://addons/progress_bar_3d/progress_bar_3d_demo.gd" id="1_kpnq8"]
-[ext_resource type="Shader" path="res://addons/progress_bar_3d/progress_bar_3d_unshaded_no_shadows_no_depth_test.gdshader" id="1_qstib"]
-[ext_resource type="Script" path="res://addons/progress_bar_3d/progress_bar_3d.gd" id="2_rgh0h"]
+[ext_resource type="Script" uid="uid://dfwcg81tsgw81" path="res://addons/progress_bar_3d/progress_bar_3d_demo.gd" id="1_kpnq8"]
+[ext_resource type="Shader" uid="uid://dvjfh644cuj7e" path="res://addons/progress_bar_3d/progress_bar_3d_unshaded_no_shadows_no_depth_test.gdshader" id="1_qstib"]
+[ext_resource type="Script" uid="uid://biua43hwgmmci" path="res://addons/progress_bar_3d/progress_bar_3d.gd" id="2_rgh0h"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_71102"]
 sky_horizon_color = Color(0.64625, 0.65575, 0.67075, 1)
@@ -63,44 +63,44 @@ size = Vector2(1.5, 0.2)
 material = SubResource("StandardMaterial3D_ef2o6")
 size = Vector3(10, 0.2, 10)
 
-[node name="Demo" type="Node3D"]
+[node name="Demo" type="Node3D" unique_id=764704163]
 script = ExtResource("1_kpnq8")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=915486856]
 environment = SubResource("Environment_qtnjk")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1883120492]
 transform = Transform3D(-0.866025, -0.433013, 0.25, 0, 0.5, 0.866025, -0.5, 0.75, -0.433013, 0, 0, 0)
 shadow_enabled = true
 
-[node name="BlueBall" type="MeshInstance3D" parent="."]
+[node name="BlueBall" type="MeshInstance3D" parent="." unique_id=1360210325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78571, 0, 0)
 mesh = SubResource("SphereMesh_c4whl")
 
-[node name="ProgressBar3D" type="MeshInstance3D" parent="BlueBall"]
+[node name="ProgressBar3D" type="MeshInstance3D" parent="BlueBall" unique_id=2122931331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.598131, 0)
 mesh = SubResource("QuadMesh_7jytg")
 script = ExtResource("2_rgh0h")
 
-[node name="RedBall" type="MeshInstance3D" parent="."]
+[node name="RedBall" type="MeshInstance3D" parent="." unique_id=76499805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.703222, 0, 0)
 mesh = SubResource("SphereMesh_4bkf8")
 
-[node name="ProgressBar3D" type="MeshInstance3D" parent="RedBall"]
+[node name="ProgressBar3D" type="MeshInstance3D" parent="RedBall" unique_id=1193100298]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.607232, 0)
 mesh = SubResource("QuadMesh_3sgrw")
 script = ExtResource("2_rgh0h")
 size = Vector2(1.5, 0.2)
 progress_color = Color(0.968627, 1, 0, 1)
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=749032879]
 transform = Transform3D(1, 0, 0, 0, 0.969055, 0.246847, 0, -0.246847, 0.969055, 0, 0.458208, 1.28858)
 
-[node name="SunBlockingMesh" type="MeshInstance3D" parent="."]
+[node name="SunBlockingMesh" type="MeshInstance3D" parent="." unique_id=138000693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93177, 0)
 mesh = SubResource("BoxMesh_h10jp")
 
-[node name="UpdateProgressBarValuesTimer" type="Timer" parent="."]
+[node name="UpdateProgressBarValuesTimer" type="Timer" parent="." unique_id=2041823987]
 autostart = true
 
 [connection signal="timeout" from="UpdateProgressBarValuesTimer" to="." method="_on_update_progress_bar_values_timer_timeout"]

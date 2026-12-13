@@ -26,7 +26,7 @@ HealthLabel3D = NodePath("HealthLabel3D")
 [node name="HealthLabel3D" type="Label3D" parent="." unique_id=16476130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19378418, 0)
 billboard = 1
-text = "000 / 000"
+text = "100 / 200"
 
 [node name="ProgressBar3D" type="MeshInstance3D" parent="." unique_id=843801579]
 mesh = SubResource("QuadMesh_p5i8c")

@@ -33,11 +33,9 @@ PlayableCharacterBody = NodePath("../..")
 
 [node name="ForPlayer" type="Node3D" parent="Components" unique_id=1802680679]
 
-[node name="PlayerCamera" parent="Components/ForPlayer" unique_id=140275206 node_paths=PackedStringArray("PlayableBody", "CameraPivotSpringArm", "Camera3D") instance=ExtResource("2_cvnqt")]
+[node name="PlayerCamera" parent="Components/ForPlayer" unique_id=140275206 node_paths=PackedStringArray("PlayableBody") instance=ExtResource("2_cvnqt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7373537, 0.6574365, 0)
 PlayableBody = NodePath("../../..")
-CameraPivotSpringArm = NodePath("CameraPivot")
-Camera3D = NodePath("CameraPivot/Camera")
 
 [node name="PlayableRotationHandlingByMouseComponent" parent="Components/ForPlayer" unique_id=1529248689 node_paths=PackedStringArray("PlayableBody") instance=ExtResource("3_cvnqt")]
 PlayableBody = NodePath("../../..")

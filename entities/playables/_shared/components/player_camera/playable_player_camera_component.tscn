@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://ebjv688of0rw" path="res://entities/playables/_shared/components/player_camera/PlayablePlayerCameraComponent.cs" id="1_a2vfr"]
 
-[node name="PlayablePlayerCameraComponent" type="Marker3D" unique_id=140275206 node_paths=PackedStringArray("_cameraPivotSpringArm", "_camera3D")]
+[node name="PlayablePlayerCameraComponent" type="Marker3D" unique_id=140275206 node_paths=PackedStringArray("CameraPivotSpringArm", "Camera3D")]
 script = ExtResource("1_a2vfr")
-_cameraPivotSpringArm = NodePath("CameraPivot")
-_camera3D = NodePath("CameraPivot/Camera")
+CameraPivotSpringArm = NodePath("CameraPivot")
+Camera3D = NodePath("CameraPivot/Camera")
 
 [node name="CameraPivot" type="SpringArm3D" parent="." unique_id=1474492634]
 unique_name_in_owner = true
