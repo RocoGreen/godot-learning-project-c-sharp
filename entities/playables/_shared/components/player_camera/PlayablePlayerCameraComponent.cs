@@ -9,22 +9,15 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class PlayablePlayerCameraComponent : Marker3D
 {
-    private PhysicsBody3D _playableBody;
-
-    private float _followingSmoothness = 0.5f;
-
-    private SpringArm3D _cameraPivotSpringArm;
-    private Camera3D _camera3D;
-
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
     private PhysicsBody3D PlayableBody 
     { 
-        get => _playableBody;
+        get;
         
         set 
         {
-            _playableBody = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         }
@@ -34,11 +27,11 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     [Export]
     private SpringArm3D CameraPivotSpringArm 
     {
-        get => _cameraPivotSpringArm;
+        get;
         
         set 
         {
-            _cameraPivotSpringArm = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         }
@@ -46,11 +39,11 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     [Export]
     private Camera3D Camera3D
     {
-        get => _camera3D;
+        get;
         
         set 
         {
-            _camera3D = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         }
@@ -60,13 +53,13 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     [Export]
     private float FollowingSmoothness
     {
-        get => _followingSmoothness;
+        get;
         
         set 
         {
-            _followingSmoothness = MathF.Max(0.0f, value);
+            field = MathF.Max(0.0f, value);
         }
-    }
+    } = 0.5f;
 
     public override void _Ready()
     {
@@ -234,8 +227,7 @@ public partial class PlayablePlayerCameraComponent : Marker3D
         IEntity closestEntity = null;
         float dotProductOfViewCenterAndClosestEntity = -1.0f;
 
-        List<IEntity> entitiesInView = EntityVisibleOnScreenNotifierComponent
-            .GetEntitiesVisibleOnScreen();
+        List<IEntity> entitiesInView = EntityVisibleOnScreenNotifierComponent.EntitiesVisibleOnScreen;
 
         foreach (IEntity candidateEntity in entitiesInView)
         {
@@ -251,7 +243,7 @@ public partial class PlayablePlayerCameraComponent : Marker3D
 
             var candidateEntityPositionAnchorHubComponent = candidateEntity.PositionAnchorHubComponent;
             
-            if (candidateEntity.PositionAnchorHubComponent is null)
+            if (candidateEntityPositionAnchorHubComponent is null)
             {
                 continue;
             }

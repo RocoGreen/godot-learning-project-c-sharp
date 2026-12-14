@@ -1,6 +1,4 @@
 using Godot;
-using Game.Entities;
-using System.Collections.Generic;
 
 namespace Game.Autoloads;
 
@@ -13,6 +11,4 @@ public partial class GameState : Node
     }
     
     public static GameState Instance { get; private set; }
-
-    public readonly List<IEntity> EntitiesVisibleOnScreen = [];
 }
