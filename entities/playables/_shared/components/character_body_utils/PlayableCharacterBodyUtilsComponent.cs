@@ -7,25 +7,15 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class PlayableCharacterBodyUtilsComponent : Node
 {
-    private CharacterBody3D _playableCharacterBody;
-
-    private float _diagonalAndFlyingMovementSpeed = 20.0f;
-
-    private float _diagonalAndFlyingMovementDecelerationSpeed = 100.0f;
-
-    private float _diagonalAndFlyingMovementSpeedWhenRunning = 40.0f;
-
-    private float _jumpingForce = 8.0f;
-
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
     private CharacterBody3D PlayableCharacterBody 
     { 
-        get => _playableCharacterBody;
-        
+        get;
+
         set 
         {
-            _playableCharacterBody = value;
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -35,53 +25,54 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
     [Export]
     private float DiagonalAndFlyingMovementSpeed 
     {
-        get => _diagonalAndFlyingMovementSpeed;
+        get;
 
         set 
         {
-            _diagonalAndFlyingMovementSpeed = MathF.Max(0.0f, value);
+            field = MathF.Max(0.0f, value);
         }
-    }
+    } = 20.0f;
     
     [Export]
     private float DiagonalAndFlyingMovementDecelerationSpeed 
     {
-        get => _diagonalAndFlyingMovementDecelerationSpeed;
+        get;
 
         set 
         {
-            _diagonalAndFlyingMovementDecelerationSpeed = MathF.Max(0.0f, value);
+            field = MathF.Max(0.0f, value);
         }
-    }
+    } = 100.0f;
     
     [ExportSubgroup("Running Related Settings")]
     [Export]
     private float DiagonalAndFlyingMovementSpeedWhenRunning
     {
-        get => _diagonalAndFlyingMovementSpeedWhenRunning;
+        get;
 
         set 
         {
-            _diagonalAndFlyingMovementSpeedWhenRunning = MathF.Max(0.0f, value);
+            field = MathF.Max(0.0f, value);
         }
-    }
+    } = 40.0f;
     
     [ExportSubgroup("Jumping Settings")]
     [Export]
     private float JumpingForce
     {
-        get => _jumpingForce;
-        
+        get;
+
         set 
         {
-            _jumpingForce = MathF.Max(0.0f, value);
+            field = MathF.Max(0.0f, value);
         }
-    }
+    } = 8.0f;
 
-    private bool Running { get; set; } = false;
-    private bool Flying { get; set; } = false;
+    private bool RunningRequestedByPlayer { get; set; } = false;
+    private bool FlyingRequestedByPlayer { get; set; } = false;
 
-    private List<FullDisableRequest> FullDisableRequests { get; } = [];
+    private readonly List<DisableRequest> DisableRequests = [];
+    private readonly List<FlyingRequest> FlyingRequests = [];
 
     public override void _Ready()
     {
@@ -101,15 +92,15 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
     public override void _PhysicsProcess(double delta)
     {
         if (Engine.IsEditorHint()) return;
-        if (FullDisableRequests.Count > 0) return;
+        if (DisableRequests.Count > 0) return;
 
         HandleGravity(delta);
 
         HandleJumping();
 
-        HandleRunningToggle();
+        HandleRunningRequestedByPlayerToggle();
 
-        HandleFlyingToggle();
+        HandleFlyingRequestedByPlayerToggle();
 
         HandleDiagonalAndFlyingMovement(delta);
 
@@ -136,38 +127,72 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         return warnings.ToArray();
     }
 
-    public void AddFullDisableRequest(FullDisableRequest request)
+    public void AddDisableRequest(DisableRequest request)
     {
         if (request is null)
         {
-            GD.PushError("Parameter `request` is null");
+            GD.PushError("Parameter `request` is null.");
             return;
         }
 
-        if (FullDisableRequests.Contains(request))
+        if (DisableRequests.Contains(request))
         {
-            GD.PushError("Parameter `request` is already in array property `FullDisableRequests`");
+            GD.PushError("Parameter `request` is already in array property `DisableRequests`.");
             return;  
         }
 
-        FullDisableRequests.Add(request);
+        DisableRequests.Add(request);
     }
 
-    public void RemoveFullDisableRequest(FullDisableRequest request)
+    public void RemoveDisableRequest(DisableRequest request)
     {
         if (request is null)
         {
-            GD.PushError("Parameter `request` is null");
+            GD.PushError("Parameter `request` is null.");
             return;
         }
 
-        if (FullDisableRequests.Contains(request))
+        if (!DisableRequests.Contains(request))
         {
-            GD.PushError("Parameter `request` is not in array property `FullDisableRequests`");
+            GD.PushError("Parameter `request` is not in array property `DisableRequests`.");
             return;  
         }
 
-        FullDisableRequests.Remove(request);
+        DisableRequests.Remove(request);
+    }
+
+    public void AddFlyingRequest(FlyingRequest request)
+    {
+        if (request is null)
+        {
+            GD.PushError("Parameter `request` is null.");
+            return;
+        }
+
+        if (FlyingRequests.Contains(request))
+        {
+            GD.PushError("Parameter `request` is already in array property `FlyingRequests`.");
+            return;  
+        }
+
+        FlyingRequests.Add(request);
+    }
+
+    public void RemoveFlyingRequest(FlyingRequest request)
+    {
+        if (request is null)
+        {
+            GD.PushError("Parameter `request` is null.");
+            return;
+        }
+
+        if (!FlyingRequests.Contains(request))
+        {
+            GD.PushError("Parameter `request` is not in array property `FlyingRequests`.");
+            return;  
+        }
+
+        FlyingRequests.Remove(request);
     }
 
     private void HandleGravity(double delta)
@@ -277,7 +302,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
-        if (!Flying) 
+        if (!IsFlying()) 
         {
             return;
         }
@@ -326,21 +351,35 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         PlayableCharacterBody.Velocity = finalVelocity;
     }
 
-    private void HandleFlyingToggle()
+    private void HandleFlyingRequestedByPlayerToggle()
     {
         if (!Input.IsActionJustPressed("toggle_flying_mode")) return;
 
-        Flying = !Flying;
+        if (FlyingRequestedByPlayer)
+        {
+            FlyingRequestedByPlayer = false;
+        }
+        else
+        {
+            FlyingRequestedByPlayer = true;
+        }
     }
 
-    private void HandleRunningToggle()
+    private void HandleRunningRequestedByPlayerToggle()
     {
-        Running = Input.IsActionPressed("run");
+        if (Input.IsActionPressed("run"))
+        {
+            RunningRequestedByPlayer = true;
+        }
+        else
+        {
+            RunningRequestedByPlayer = false;
+        }
     }
 
     private float GetFinalDiagonalAndFlyingMovementSpeed()
     {
-        if (Running)
+        if (RunningRequestedByPlayer)
         {
             return DiagonalAndFlyingMovementSpeedWhenRunning;
         }
@@ -350,5 +389,21 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         }
     }
 
-    public partial class FullDisableRequest;
+    private bool IsFlying()
+    {
+        if (FlyingRequestedByPlayer)
+        {
+            return true;
+        }
+
+        if (FlyingRequests.Count > 0)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    public class DisableRequest;
+    public class FlyingRequest;
 }

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://6q0hwtqrco00"]
+
+[ext_resource type="Script" uid="uid://c272nyu38jkbr" path="res://entities/playables/mercy/components/abilities/regeneration/PlayableMercyRegenerationAbilityComponent.cs" id="1_yqyec"]
+
+[node name="PlayableMercyRegenerationAbilityComponent" type="Node" unique_id=1365218615 node_paths=PackedStringArray("StartWithDelayTimer")]
+script = ExtResource("1_yqyec")
+StartWithDelayTimer = NodePath("StartWithDelayTimer")
+
+[node name="StartWithDelayTimer" type="Timer" parent="." unique_id=27781516]
+one_shot = true

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bbyivby1ww3gv"]
+
+[ext_resource type="Script" uid="uid://d11i78buugc3n" path="res://entities/playables/mercy/components/weapons/pistol/PlayableMercyPistolComponent.cs" id="1_r3164"]
+
+[node name="PlayableMercyPistolComponent" type="Node3D" unique_id=419362720 node_paths=PackedStringArray("FireRateTimer")]
+script = ExtResource("1_r3164")
+FireRateTimer = NodePath("FireRateTimer")
+
+[node name="FireRateTimer" type="Timer" parent="." unique_id=1995836168]
+one_shot = true

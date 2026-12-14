@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://c7il2vsi83jb6"]
+
+[ext_resource type="PackedScene" uid="uid://bk0l1pqky6xip" path="res://bullets/projectile/projectile_bullet.tscn" id="1_uave7"]
+[ext_resource type="Script" uid="uid://dvk5n1cgjt7wo" path="res://entities/playables/mercy/components/weapons/pistol/bullet/PlayableMercyPistolBullet.cs" id="2_qqdum"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qqdum"]
+albedo_color = Color(0.42786354, 0.47794634, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_l5dfe"]
+material = SubResource("StandardMaterial3D_qqdum")
+radius = 0.25
+height = 0.5
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_taflu"]
+radius = 0.25
+
+[node name="PlayableMercyPistolBullet" unique_id=1668462563 instance=ExtResource("1_uave7")]
+script = ExtResource("2_qqdum")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="0" unique_id=374981511]
+mesh = SubResource("SphereMesh_l5dfe")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=1800354749]
+shape = SubResource("SphereShape3D_taflu")
