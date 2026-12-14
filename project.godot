@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameState="*uid://c53u035y4ttli"
+ImGui="*res://addons/dear-imgui-godot/imgui_api.gd"
 
 [display]
 
@@ -30,7 +31,7 @@ project/assembly_name="Godot Learning Project C#"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/progress_bar_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/dear-imgui-godot/plugin.cfg", "res://addons/progress_bar_3d/plugin.cfg")
 
 [global_group]
 
