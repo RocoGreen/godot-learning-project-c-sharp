@@ -6,11 +6,11 @@ namespace Game.Libraries.CollisionMask;
 public partial class CollisionMaskLibraryDatabase : Resource
 {
     [Export(PropertyHint.Layers3DPhysics)]
-    public uint EntitiesAndObstacles { get; set; }
+    public uint EntitiesAndObstacles { get; private set; }
 
     [Export(PropertyHint.Layers3DPhysics)]
-    public uint Entities { get; set; }
+    public uint Entities { get; private set; }
 
     [Export(PropertyHint.Layers3DPhysics)]
-    public uint Obstacles { get; set; }
+    public uint Obstacles { get; private set; }
 }
