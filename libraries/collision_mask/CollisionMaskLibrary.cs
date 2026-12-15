@@ -5,13 +5,30 @@ namespace Game.Libraries.CollisionMask;
 [GlobalClass]
 public partial class CollisionMaskLibrary : RefCounted
 {
-    private static readonly CollisionMaskLibraryDatabase _database = GD.Load("res://libraries/collision_mask/database/collision_mask_library_database.tres") as CollisionMaskLibraryDatabase;
+    static CollisionMaskLibrary()
+    {
+        if (Database is null)
+        {
+            GD.PushError("Property `Database` is null.");
+        }
+    }
+
+    private static readonly CollisionMaskLibraryDatabase Database = 
+        GD.Load<CollisionMaskLibraryDatabase>("uid://ca7g7uk6k1b8d");
 
     public static uint EntitiesAndObstacles 
     {
         get
         {
-            return _database is not null ? _database.EntitiesAndObstacles : 0;
+            if (Database is not null)
+            {
+                return Database.EntitiesAndObstacles;
+            }
+            else
+            {
+                GD.PushError("Property `Database` is null.");
+                return 0;
+            }
         }
     }
 
@@ -19,7 +36,15 @@ public partial class CollisionMaskLibrary : RefCounted
     {
         get
         {
-            return _database is not null ? _database.Entities : 0;
+            if (Database is not null)
+            {
+                return Database.Entities;
+            }
+            else
+            {
+                GD.PushError("Property `Database` is null.");
+                return 0;
+            }
         }
     }
     
@@ -27,7 +52,15 @@ public partial class CollisionMaskLibrary : RefCounted
     {
         get
         {
-            return _database is not null ? _database.Obstacles : 0;
+            if (Database is not null)
+            {
+                return Database.Obstacles;
+            }
+            else
+            {
+                GD.PushError("Property `Database` is null.");
+                return 0;
+            }
         }
     }
 }

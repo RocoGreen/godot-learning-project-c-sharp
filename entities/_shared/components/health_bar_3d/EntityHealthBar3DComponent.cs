@@ -8,32 +8,21 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class EntityHealthBar3DComponent : Node3D
 {
-    private PhysicsBody3D _entityBody;
-
-    private EntityHealthComponent _healthComponent;
-    
-    private Node _progressBar3D;
-    private Label3D _healthLabel3D;
-
-    private Color _backgroundColor = Colors.Black;
-    private Color _healthRemainingColor = Colors.Green;
-
-    private float _widthSize = 1.0f;
-    private float _heightSize = 0.1f;
-
-    private float _remainingHealthInEditor = 100.0f;
-    private float _maximumHealthInEditor = 200.0f;
-
     [ExportGroup("Dependencies From Entity Scene")]
     [Export]
     private PhysicsBody3D EntityBody
     {
-        get => _entityBody;
+        get => field;
 
         set
         {
-            _entityBody = value;
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -41,11 +30,11 @@ public partial class EntityHealthBar3DComponent : Node3D
     [Export]
     private EntityHealthComponent HealthComponent
     {
-        get => _healthComponent;
+        get => field;
 
         set
         {
-            _healthComponent = value;
+            field = value;
 
             if (Engine.IsEditorHint())
             {
@@ -53,8 +42,7 @@ public partial class EntityHealthBar3DComponent : Node3D
 
                 if (IsNodeReady())
                 {
-                    UpdateProgressBar3D();
-                    UpdateHealthLabel3D();
+                    UpdateProgressBar3DAndHealthLabel3D();
                 }
             }
         }
@@ -63,11 +51,11 @@ public partial class EntityHealthBar3DComponent : Node3D
     [Export(PropertyHint.NodeType, "ProgressBar3D")]
     private Node ProgressBar3D
     {
-        get => _progressBar3D;
+        get => field;
 
         set
         {
-            _progressBar3D = value;
+            field = value;
 
             if (Engine.IsEditorHint())
             {
@@ -84,11 +72,11 @@ public partial class EntityHealthBar3DComponent : Node3D
     [Export]
     private Label3D HealthLabel3D
     {
-        get => _healthLabel3D;
+        get => field;
 
         set
         {
-            _healthLabel3D = value;
+            field = value;
 
             if (Engine.IsEditorHint())
             {
@@ -106,105 +94,113 @@ public partial class EntityHealthBar3DComponent : Node3D
     [Export]
     private Color BackgroundColor
     {
-        get => _backgroundColor;
+        get => field;
 
         set
         {
-            _backgroundColor = value;
+            field = value;
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
                 UpdateProgressBar3D();
             }
         }
-    }
+    } = Colors.Black;
 
     [Export]
     private Color HealthRemainingColor
     {
-        get => _healthRemainingColor;
+        get => field;
 
         set
         {
-            _healthRemainingColor = value;
+            field = value;
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
                 UpdateProgressBar3D();
             }
         }
-    }
+    } = Colors.Green;
     
     [Export]
     private float WidthSize
     {
-        get => _widthSize;
+        get => field;
 
         set
         {
-            _widthSize = value;
+            field = value;
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
                 UpdateProgressBar3D();
             }
         }
-    }
+    } = 1.0f;
     
     [Export]
     private float HeightSize
     {
-        get => _heightSize;
+        get => field;
 
         set
         {
-            _heightSize = value;
+            field = value;
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
                 UpdateProgressBar3D();
             }
         }
-    }
+    } = 0.1f;
 
     [Export]
     private float RemainingHealthInEditor
     {
-        get => _remainingHealthInEditor;
+        get => field;
 
         set
         {
-            _remainingHealthInEditor = Math.Clamp(value, 0.0f, MaximumHealthInEditor);
+            field = Math.Max(value, 0.0f);
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
-                UpdateProgressBar3D();
-                UpdateHealthLabel3D();
+                UpdateProgressBar3DAndHealthLabel3D();
             }
         }
-    }
+    } = 100.0f;
 
     [Export]
     private float MaximumHealthInEditor
     {
-        get => _maximumHealthInEditor;
+        get => field;
 
         set
         {
-            _maximumHealthInEditor = MathF.Max(value, RemainingHealthInEditor);
-            _maximumHealthInEditor = MathF.Max(0.0f, _maximumHealthInEditor);
+            field = Math.Max(value, 0.0f);
 
             if (Engine.IsEditorHint() & IsNodeReady())
             {
-                UpdateProgressBar3D();
-                UpdateHealthLabel3D();
+                UpdateProgressBar3DAndHealthLabel3D();
             }
         }
-    }
+    } = 200.0f;
 
     [ExportGroup("Editor Actions")]
-    [ExportToolButton("Update Health Bar")]
-    private Callable UpdateProgressBarButton => Callable.From(UpdateProgressBar3D);
+    [ExportToolButton("Update Progress Bar 3D")]
+    private Callable UpdateProgressBar3DButtonInEditorAction => Callable.From(UpdateProgressBar3D);
+
+    [ExportToolButton("Update Health Label 3D")]
+    private Callable UpdateHealthLabel3DButtonInEditorAction => Callable.From(UpdateHealthLabel3D);
+
+    public override void _EnterTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            HealthComponent?.HealthChanged += OnHealthChanged;
+        }
+    }
 
     public override void _Ready()
     {
@@ -241,15 +237,9 @@ public partial class EntityHealthBar3DComponent : Node3D
             {
                 Visible = false;
             }
-
-            if (HealthComponent is not null)
-            {
-                HealthComponent.HealthChanged += OnEntityHealthChanged;
-            }
         }
         
-        UpdateProgressBar3D();
-        UpdateHealthLabel3D();
+        UpdateProgressBar3DAndHealthLabel3D();
     }
 
     public override string[] _GetConfigurationWarnings()
@@ -285,6 +275,20 @@ public partial class EntityHealthBar3DComponent : Node3D
         }
         
         return warnings.ToArray();
+    }
+
+    public override void _ExitTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            HealthComponent?.HealthChanged -= OnHealthChanged;
+        }
+    }
+
+    private void UpdateProgressBar3DAndHealthLabel3D()
+    {
+        UpdateProgressBar3D();
+        UpdateHealthLabel3D();
     }
 
     private void UpdateProgressBar3D()
@@ -361,9 +365,8 @@ public partial class EntityHealthBar3DComponent : Node3D
         }
     }
 
-    private void OnEntityHealthChanged(float oldHealth, float newHealth) 
+    private void OnHealthChanged(float oldHealth, float newHealth) 
     {
-        UpdateProgressBar3D();
-        UpdateHealthLabel3D();
+        UpdateProgressBar3DAndHealthLabel3D();
     }
 }

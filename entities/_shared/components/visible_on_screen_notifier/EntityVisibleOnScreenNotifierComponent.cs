@@ -12,7 +12,7 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
         ScreenExited += OnScreenExited;
     }
 
-    public static List<IEntity> EntitiesVisibleOnScreen { get; private set; } = [];
+    public static readonly List<IEntity> EntitiesVisibleOnScreen = [];
 
     [ExportGroup("Dependencies From Entity Scene")]
     [Export]
@@ -22,8 +22,13 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
 
         set
         {
-            field = value;
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -39,11 +44,6 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             else if (EntityBody is not IEntity)
             {
                 GD.PushError("Property `EntityBody` is not an `IEntity`.");
-            }
-
-            if (EntitiesVisibleOnScreen is null) 
-            {
-                GD.PushError("Property `EntitiesVisibleOnScreen` is null.");
             }
         }
     }
@@ -81,12 +81,6 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             GD.PushError("Property `EntityBody` is not an `IEntity`.");
             return;
         }
-
-        if (EntitiesVisibleOnScreen is null) 
-        {
-            GD.PushError("Property `EntitiesVisibleOnScreen` is null.");
-            return;
-        }
         
         if (EntitiesVisibleOnScreen.Contains(entity)) {
             GD.PushError("Property `Entity` is already in `EntitiesVisibleOnScreen` array property.");
@@ -107,12 +101,6 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
         if (EntityBody is not IEntity entity)
         {
             GD.PushError("Property `EntityBody` is not an `IEntity`.");
-            return;
-        }
-
-        if (EntitiesVisibleOnScreen is null) 
-        {
-            GD.PushError("Property `EntitiesVisibleOnScreen` is null.");
             return;
         }
 

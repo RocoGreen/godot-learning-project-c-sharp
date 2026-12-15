@@ -7,20 +7,15 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
 {
-    private PhysicsBody3D _playableBody;
-    private PlayablePlayerCameraComponent _playerCameraComponent;
-
-    private Marker3D _bulletSpawnPositionAnchorMarker3D;
-
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
     private PhysicsBody3D PlayableBody
     {
-        get => _playableBody;
+        get => field;
 
         set
         {
-            _playableBody = value;
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -28,11 +23,11 @@ public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
     [Export]
     private PlayablePlayerCameraComponent PlayerCameraComponent
     {
-        get => _playerCameraComponent;
+        get => field;
 
         set
         {
-            _playerCameraComponent = value;
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -40,11 +35,11 @@ public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
     [Export]
     private Marker3D BulletSpawnPositionAnchorMarker3D
     {
-        get => _bulletSpawnPositionAnchorMarker3D;
+        get => field;
 
         set
         {
-            _bulletSpawnPositionAnchorMarker3D = value;
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -76,20 +71,17 @@ public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Engine.IsEditorHint()) return;
-        if (!Input.IsActionJustPressed("primary_fire")) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
+        
+        if (!Input.IsActionJustPressed("primary_fire"))
+        {
+            return;
+        }
 
-        var bullet = PlayableTestArcingProjectileWeapon1Bullet.Create(PlayableBody, 10.0f);
-
-        AddChild(bullet);
-
-        bullet.Launch(
-            BulletSpawnPositionAnchorMarker3D.GlobalPosition,
-            PlayerCameraComponent.GetPositionToPointAtAimDirection(),
-            50.0f,
-            true,
-            2.0f
-        );
+        CreateThenLanchBullet();
     }
 
     public override string[] _GetConfigurationWarnings()
@@ -120,5 +112,20 @@ public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
         }
         
         return warnings.ToArray();
+    }
+
+    private void CreateThenLanchBullet()
+    {
+        var bullet = PlayableTestArcingProjectileWeapon1Bullet.Create(PlayableBody, 10.0f);
+
+        AddChild(bullet);
+
+        bullet.Launch(
+            BulletSpawnPositionAnchorMarker3D.GlobalPosition,
+            PlayerCameraComponent.GetPositionToPointAtAimDirection(),
+            50.0f,
+            true,
+            2.0f
+        );
     }
 }

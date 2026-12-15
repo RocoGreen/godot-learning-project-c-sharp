@@ -8,5 +8,3 @@ FireRateTimer = NodePath("FireRateTimer")
 
 [node name="FireRateTimer" type="Timer" parent="." unique_id=1679960541]
 process_callback = 0
-wait_time = 0.5
-autostart = true

@@ -18,6 +18,8 @@ material = SubResource("StandardMaterial3D_b5igm")
 [node name="TestNPCTeam1" type="StaticBody3D" unique_id=799448144]
 collision_mask = 3
 script = ExtResource("1_j2csu")
+DebugName = "Test NPC Team 1"
+Team = 1
 
 [node name="Components" type="Node3D" parent="." unique_id=87530409]
 

@@ -7,20 +7,21 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class PlayableRotationHandlingByMouseComponent : Node
 {
-    private PhysicsBody3D _playableBody;
-
-    private float _mouseSensitivity = 0.001f;
-
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
     private PhysicsBody3D PlayableBody 
     { 
-        get => _playableBody;
+        get => field;
         
         set 
         {
-            _playableBody = value;
+            if (Engine.IsEditorHint() & value is not IPlayable)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IPlayable`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -29,15 +30,23 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
     [Export]
     private float MouseSensitivity
     {
-        get => _mouseSensitivity;
+        get => field;
         
         set 
         {
-            _mouseSensitivity = MathF.Max(0.0f, value);
+            field = Math.Max(0.0f, value);
+        }
+    } = 0.001f;
+
+    private float PlayableRotationX { 
+        get => field;
+
+        set
+        {
+            field = Math.Clamp(value, -MathF.PI / 2.0f, MathF.PI / 2.0f);
         }
     }
 
-    private float PlayableRotationX { get; set; } = 0.0f;
     private float PlayableRotationY { get; set; } = 0.0f;
 
     public override void _Ready()
@@ -54,14 +63,18 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
             }
         }
 
-        if (Engine.IsEditorHint()) return;
-        
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        if (!Engine.IsEditorHint())
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Engine.IsEditorHint()) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
 
         PlayableBody.Basis = new Basis(
 			new Quaternion(Vector3.Up, PlayableRotationY) 
@@ -72,18 +85,23 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
 
     public override void _Input(InputEvent @event)
     {
-        if (Engine.IsEditorHint()) return;
-
-        if (@event is InputEventMouseMotion inputEvent)
+        if (Engine.IsEditorHint())
         {
-            float finalPlayableRotationX = PlayableRotationX;
-
-            finalPlayableRotationX += -inputEvent.ScreenRelative.Y * MouseSensitivity;
-            finalPlayableRotationX = Math.Clamp(finalPlayableRotationX, -MathF.PI / 2.0f, MathF.PI / 2.0f);
-
-            PlayableRotationX = finalPlayableRotationX;
-            PlayableRotationY += -inputEvent.ScreenRelative.X * MouseSensitivity;
+            return;
         }
+
+        if (@event is not InputEventMouseMotion inputEvent)
+        {
+            return;
+        }
+
+        float finalPlayableRotationX = PlayableRotationX;
+
+        finalPlayableRotationX += -inputEvent.ScreenRelative.Y * MouseSensitivity;
+        finalPlayableRotationX = Math.Clamp(finalPlayableRotationX, -MathF.PI / 2.0f, MathF.PI / 2.0f);
+
+        PlayableRotationX = finalPlayableRotationX;
+        PlayableRotationY += -inputEvent.ScreenRelative.X * MouseSensitivity;
     }
 
     public override string[] _GetConfigurationWarnings()

@@ -7,21 +7,14 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class PlayablePlayerUIComponent : Control
 {
-    private EntityHealthComponent _healthComponent;
-
-    private Label _healthLabel;
-    private ProgressBar _healthProgressBar;
-
     [ExportGroup("Dependencies From Playable Scene")]
     [Export] 
     private EntityHealthComponent HealthComponent { 
-        get => _healthComponent;
+        get => field;
 
         set 
         {
-            _healthComponent = value;
-
-            UpdateHealthLabelAndProgressBar();
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -29,11 +22,11 @@ public partial class PlayablePlayerUIComponent : Control
     [ExportGroup("Dependencies From Component Scene")]
     [Export]
     private Label HealthLabel { 
-        get => _healthLabel;
+        get => field;
         
         set 
         {
-            _healthLabel = value;
+            field = value;
             
             UpdateHealthLabel();
             UpdateConfigurationWarnings();
@@ -42,14 +35,22 @@ public partial class PlayablePlayerUIComponent : Control
     
     [Export]
     private ProgressBar HealthProgressBar { 
-        get => _healthProgressBar;
+        get => field;
         
         set 
         {
-            _healthProgressBar = value;
+            field = value;
             
             UpdateProgressBar();
             UpdateConfigurationWarnings();
+        }
+    }
+
+    public override void _EnterTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            HealthComponent?.HealthChanged += OnHealthChanged;
         }
     }
     
@@ -73,12 +74,10 @@ public partial class PlayablePlayerUIComponent : Control
             }
         }
 
-        if (HealthComponent is not null)
+        if (!Engine.IsEditorHint())
         {
-            HealthComponent.HealthChanged += OnHealthChanged;
+            UpdateHealthLabelAndProgressBar();
         }
-
-        UpdateHealthLabelAndProgressBar();
     }
 
     public override string[] _GetConfigurationWarnings()
@@ -107,6 +106,14 @@ public partial class PlayablePlayerUIComponent : Control
         return warnings.ToArray();
     }
 
+    public override void _ExitTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            HealthComponent?.HealthChanged -= OnHealthChanged;
+        }
+    }
+
     private void UpdateHealthLabelAndProgressBar()
     {
         UpdateHealthLabel();
@@ -115,20 +122,36 @@ public partial class PlayablePlayerUIComponent : Control
 
     private void UpdateHealthLabel()
     {
-        if (HealthComponent is null | HealthLabel is null ) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
 
-        var currentHealth = HealthComponent.CurrentHealth;
-        var maximumHealth = HealthComponent.MaximumHealth;
+        if (HealthComponent is null | HealthLabel is null)
+        {
+            return;
+        }
+
+        float currentHealth = HealthComponent.CurrentHealth;
+        float maximumHealth = HealthComponent.MaximumHealth;
         
         HealthLabel.Text = $"{(int)currentHealth}/{(int)maximumHealth}";
     }
 
     private void UpdateProgressBar() 
     {
-        if (HealthComponent is null | HealthProgressBar is null) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
 
-        var currentHealth = HealthComponent.CurrentHealth;
-        var maximumHealth = HealthComponent.MaximumHealth;
+        if (HealthComponent is null | HealthProgressBar is null)
+        {
+            return;
+        }
+
+        float currentHealth = HealthComponent.CurrentHealth;
+        float maximumHealth = HealthComponent.MaximumHealth;
 
         HealthProgressBar.MaxValue = maximumHealth;
         HealthProgressBar.Value = currentHealth;

@@ -7,9 +7,6 @@ namespace Game.Entities;
 [Tool]
 public partial class TestNpcTeam2WithGun : StaticBody3D, INPC
 {
-    private string _debugName = "Test NPC Team 2 With Gun";
-    private EntityTeam _team = EntityTeam.Team2;
-
     public PhysicsBody3D Body => this;
 
     public EntityHealthComponent HealthComponent { get; set; }
@@ -21,22 +18,20 @@ public partial class TestNpcTeam2WithGun : StaticBody3D, INPC
     [ExportGroup("Entity Settings")]
     [Export]
     public string DebugName { 
-        get => _debugName;
+        get => field;
 
         private set {
-            _debugName = value;
-
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }
 
     [Export]
     public EntityTeam Team { 
-        get => _team;
+        get => field;
 
         private set {
-            _team = value;
-
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }

@@ -7,53 +7,54 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class EntityPositionAnchorHubComponent : Node3D
 {
-    private PhysicsBody3D _entityBody;
-    
-    private Marker3D _modelCenterAnchor;
-
-    private Marker3D[] _anchorsToCheckIfEntityModelSeesAoE = [];
-
     [ExportGroup("Dependencies From Entity Scene")]
     [Export]
     private PhysicsBody3D EntityBody
     {
-        get => _entityBody;
+        get => field;
 
         set
         {
-            _entityBody = value;
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
     
     [Export]
     public Marker3D ModelCenterAnchor {
-        get => _modelCenterAnchor;
+        get => field;
 
         private set
         {
-            _modelCenterAnchor = value;
-
-            if (!Engine.IsEditorHint()) return;
-
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }
 
     [Export]
     private Marker3D[] AnchorsToCheckIfEntityModelSeesAoE {
-        get => _anchorsToCheckIfEntityModelSeesAoE;
+        get => field;
 
         set
         {
-            _anchorsToCheckIfEntityModelSeesAoE = value;
-
-            if (!Engine.IsEditorHint()) return;
+            if (value is not null)
+            {
+                field = value;
+            }
+            else
+            {
+                field = [];
+            }
 
             UpdateConfigurationWarnings();
         } 
-    }
+    } = [];
 
     public override void _Ready()
     {
@@ -73,11 +74,7 @@ public partial class EntityPositionAnchorHubComponent : Node3D
                 GD.PushError("Property `ModelCenterAnchor` is null.");
             }
 
-            if (AnchorsToCheckIfEntityModelSeesAoE is null)
-            {
-                GD.PushError("Property `AnchorsToCheckIfEntityModelSeesAoE` is null.");
-            } 
-            else if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
+            if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
             {
                 GD.PushError("Array property `AnchorsToCheckIfEntityModelSeesAoE` is empty.");
             }
@@ -111,12 +108,7 @@ public partial class EntityPositionAnchorHubComponent : Node3D
             warnings.Add("Property `ModelCenterAnchor` is null.");
         }
 
-        if (AnchorsToCheckIfEntityModelSeesAoE is null)
-        {
-            warnings.Add("Property `AnchorsToCheckIfEntityModelSeesAoE` is null.");
-
-        } 
-        else if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
+        if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
         {
             warnings.Add("Array property `AnchorsToCheckIfEntityModelSeesAoE` is empty.");
         }      
@@ -126,19 +118,13 @@ public partial class EntityPositionAnchorHubComponent : Node3D
 
     public bool IsAoEVisibleToEntityModel(Vector3 originPosition)
     {
-        if (AnchorsToCheckIfEntityModelSeesAoE is null)
-        {
-            GD.PushError("Property `AnchorsToCheckIfEntityModelSeesAoE` is null.");
-            return false;
-
-        } 
-        else if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
+        if (AnchorsToCheckIfEntityModelSeesAoE.Length == 0) 
         {
             GD.PushError("Array property `AnchorsToCheckIfEntityModelSeesAoE` is empty.");
             return false;
         }
 
-        var spaceState = GetWorld3D().DirectSpaceState;
+        PhysicsDirectSpaceState3D spaceState = GetWorld3D().DirectSpaceState;
 
         foreach (Marker3D anchor in AnchorsToCheckIfEntityModelSeesAoE)
         {
@@ -148,9 +134,9 @@ public partial class EntityPositionAnchorHubComponent : Node3D
                 continue;
             }
 
-            var rayStart = anchor.GlobalPosition;
-            var rayLength = rayStart.DistanceTo(originPosition) + 1.0f;
-            var rayEnd = rayStart + (rayStart.DirectionTo(originPosition) * rayLength);
+            Vector3 rayStart = anchor.GlobalPosition;
+            float rayLength = rayStart.DistanceTo(originPosition) + 1.0f;
+            Vector3 rayEnd = rayStart + (rayStart.DirectionTo(originPosition) * rayLength);
 
             var rayQuery = PhysicsRayQueryParameters3D.Create(
                 rayStart,

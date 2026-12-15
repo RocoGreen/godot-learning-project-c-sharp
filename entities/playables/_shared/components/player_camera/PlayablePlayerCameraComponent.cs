@@ -17,8 +17,13 @@ public partial class PlayablePlayerCameraComponent : Marker3D
         
         set 
         {
-            field = value;
+            if (Engine.IsEditorHint() & value is not IPlayable)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IPlayable`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -57,7 +62,7 @@ public partial class PlayablePlayerCameraComponent : Marker3D
         
         set 
         {
-            field = MathF.Max(0.0f, value);
+            field = Math.Max(0.0f, value);
         }
     } = 0.5f;
 
@@ -85,25 +90,26 @@ public partial class PlayablePlayerCameraComponent : Marker3D
             }
         }
 
-        if (Camera3D is null | CameraPivotSpringArm is null)
+        if (Camera3D is not null & CameraPivotSpringArm is not null)
         {
-            return;
-        }
-
-        if (Engine.IsEditorHint())
-        {
-            CameraPivotSpringArm.TopLevel = false;
-            CameraPivotSpringArm.GlobalTransform = GlobalTransform;
+            if (Engine.IsEditorHint())
+            {
+                CameraPivotSpringArm.TopLevel = false;
+                CameraPivotSpringArm.GlobalTransform = GlobalTransform;
+            } 
+            else 
+            {
+                CameraPivotSpringArm.AddExcludedObject(PlayableBody.GetRid());
+            }
         } 
-        else 
-        {
-            CameraPivotSpringArm.AddExcludedObject(PlayableBody.GetRid());
-        }
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Engine.IsEditorHint()) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
 
         CameraPivotSpringArm.GlobalTransform = CameraPivotSpringArm.GlobalTransform.InterpolateWith(
             GlobalTransform,
@@ -144,7 +150,7 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     public Dictionary RayToHitObjectAimedAt(
         uint rayCollisionMask = 0,
         bool excludePlayableFromRay = true,
-        Array<Rid> rayExclusionsByRid = null
+        Array<Rid> rayExclusionsByObjectRid = null
     )
     {
         if (rayCollisionMask == 0)
@@ -152,25 +158,25 @@ public partial class PlayablePlayerCameraComponent : Marker3D
             rayCollisionMask = CollisionMaskLibrary.EntitiesAndObstacles;
         }
 
-        rayExclusionsByRid ??= [];
+        rayExclusionsByObjectRid ??= [];
 
         PhysicsDirectSpaceState3D spaceState = GetWorld3D().DirectSpaceState;
         
-        var rayStart = Camera3D.GlobalPosition;
+        Vector3 rayStart = Camera3D.GlobalPosition;
         var cameraForwardVector = -Camera3D.GlobalTransform.Basis.Z.Normalized();
         var rayLength = 1000.0f;
-        var rayEnd = rayStart + (cameraForwardVector * rayLength);
+        Vector3 rayEnd = rayStart + (cameraForwardVector * rayLength);
 
         if (excludePlayableFromRay)
         {
-            rayExclusionsByRid.Add(PlayableBody.GetRid());
+            rayExclusionsByObjectRid.Add(PlayableBody.GetRid());
         }
         
         var rayQuery = PhysicsRayQueryParameters3D.Create(
-            from: rayStart,
-            to: rayEnd,
-            collisionMask: rayCollisionMask,
-            exclude: rayExclusionsByRid
+            rayStart,
+            rayEnd,
+            rayCollisionMask,
+            rayExclusionsByObjectRid
         );
         
         Dictionary rayInfo = spaceState.IntersectRay(rayQuery);
@@ -178,11 +184,11 @@ public partial class PlayablePlayerCameraComponent : Marker3D
         return rayInfo;
     }
 
-    public Godot.Vector3 GetPositionToPointAtAimDirection(
+    public Vector3 GetPositionToPointAtAimDirection(
         bool fallbackOnly = false,
         uint rayCollisionMask = 0,
         bool excludePlayableFromRay = true,
-        Array<Rid> rayExclusionsByRid = null
+        Array<Rid> rayExclusionsByObjectRid = null
     )
     {
         if (rayCollisionMask == 0)
@@ -190,18 +196,19 @@ public partial class PlayablePlayerCameraComponent : Marker3D
             rayCollisionMask = CollisionMaskLibrary.EntitiesAndObstacles;
         }
 
-        rayExclusionsByRid ??= [];
+        rayExclusionsByObjectRid ??= [];
 
         var cameraForwardVector = -Camera3D.GlobalTransform.Basis.Z.Normalized();
 
-        var positionToPointAtAimDirection = Camera3D.GlobalPosition + (cameraForwardVector * 1000.0f);
+        Vector3 positionToPointAtAimDirection = 
+            Camera3D.GlobalPosition + (cameraForwardVector * 1000.0f);
 
         if (!fallbackOnly)
         {
             Dictionary rayToHitObjectAimedAtInfo = RayToHitObjectAimedAt(
                 rayCollisionMask, 
                 excludePlayableFromRay, 
-                rayExclusionsByRid
+                rayExclusionsByObjectRid
             );
 
             if (rayToHitObjectAimedAtInfo.ContainsKey("position")) {
@@ -248,18 +255,18 @@ public partial class PlayablePlayerCameraComponent : Marker3D
                 continue;
             }
 
-            Marker3D candidateEntityModelCenterPositionAnchor = candidateEntityPositionAnchorHubComponent
-                .ModelCenterAnchor;
+            var candidateEntityModelCenterPositionAnchorMarker3D = 
+                candidateEntityPositionAnchorHubComponent.ModelCenterAnchor;
             
-            if (candidateEntityModelCenterPositionAnchor is null)
+            if (candidateEntityModelCenterPositionAnchorMarker3D is null)
             {
                 continue;
             }
 
             var cameraForwardVector = -Camera3D.GlobalTransform.Basis.Z.Normalized();
 
-            var candidateEntityModelCenterPosition = candidateEntityModelCenterPositionAnchor
-                .GlobalPosition;
+            var candidateEntityModelCenterPosition = 
+                candidateEntityModelCenterPositionAnchorMarker3D.GlobalPosition;
 
             float dotProductOfViewCenterAndCandidateEntity = cameraForwardVector.Dot(
                 Camera3D.GlobalPosition.DirectionTo(candidateEntityModelCenterPosition)

@@ -21,16 +21,49 @@ public static class EntityExtensions
 {
     public static bool IsAlly(this IEntity entityA, IEntity entityB)
     {
-        if (entityA.Team is EntityTeam.InvalidTeam | entityB.Team is EntityTeam.InvalidTeam)
+        if (entityA.Team is EntityTeam.InvalidTeam)
         {
+            GD.PushError("Property `entityA.Team` is `EntityTeam.InvalidTeam`.");
             return false;
         }
 
-        return entityA.Team == entityB.Team;
+        if (entityB.Team is EntityTeam.InvalidTeam)
+        {
+            GD.PushError("Property `entityB.Team` is `EntityTeam.InvalidTeam`.");
+            return false;
+        }
+
+        if (entityA.Team == entityB.Team)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     public static bool IsEnemy(this IEntity entityA, IEntity entityB)
     {
-        return !IsAlly(entityA, entityB);
+        if (entityA.Team is EntityTeam.InvalidTeam)
+        {
+            GD.PushError("Property `entityA.Team` is `EntityTeam.InvalidTeam`.");
+            return false;
+        }
+
+        if (entityB.Team is EntityTeam.InvalidTeam)
+        {
+            GD.PushError("Property `entityB.Team` is `EntityTeam.InvalidTeam`.");
+            return false;
+        }
+
+        if (entityA.Team != entityB.Team)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 }

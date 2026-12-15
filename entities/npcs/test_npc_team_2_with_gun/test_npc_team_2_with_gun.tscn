@@ -19,6 +19,8 @@ material = SubResource("StandardMaterial3D_b5igm")
 [node name="TestNPCTeam2WithGun" type="StaticBody3D" unique_id=799448144]
 collision_mask = 3
 script = ExtResource("1_6ujyb")
+DebugName = "Test NPC Team 2 With Gun"
+Team = 2
 
 [node name="Components" type="Node3D" parent="." unique_id=87530409]
 
@@ -55,9 +57,9 @@ AnchorsToCheckIfEntityModelSeesAoE = [null]
 
 [node name="Capabilities" type="Node3D" parent="Components" unique_id=1846022312]
 
-[node name="TestNPCTeam2WithGunWeaponComponent" parent="Components/Capabilities" unique_id=1641108457 node_paths=PackedStringArray("TestNPCTeam2WithGun", "BulletSpawnTransformAnchorMarker3D") instance=ExtResource("8_6k61l")]
+[node name="TestNPCTeam2WithGunWeaponComponent" parent="Components/Capabilities" unique_id=1641108457 node_paths=PackedStringArray("TestNPCTeam2WithGun", "BulletSpawnPositionAndLaunchDirectionAnchorMarker3D") instance=ExtResource("8_6k61l")]
 TestNPCTeam2WithGun = NodePath("../../..")
-BulletSpawnTransformAnchorMarker3D = NodePath("BulletTransformAnchorMarker3D")
+BulletSpawnPositionAndLaunchDirectionAnchorMarker3D = NodePath("BulletTransformAnchorMarker3D")
 
 [node name="BulletTransformAnchorMarker3D" type="Marker3D" parent="Components/Capabilities/TestNPCTeam2WithGunWeaponComponent" unique_id=430053243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6767657, 0, 0)

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Game.Entities.Components;
 using Game.Entities.Components.Health;
 using Godot;
@@ -8,9 +7,6 @@ namespace Game.Entities;
 [Tool]
 public partial class TestPlayable1 : CharacterBody3D, IPlayable
 {
-    private string _debugName = "Test Playable 1";
-    private EntityTeam _team = EntityTeam.Team1;
-
     public PhysicsBody3D Body => this;
     public CharacterBody3D CharacterBody => this;
 
@@ -23,10 +19,10 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
     [ExportGroup("Entity Settings")]
     [Export]
     public string DebugName { 
-        get => _debugName;
+        get => field;
 
         private set {
-            _debugName = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         } 
@@ -34,10 +30,10 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
 
     [Export]
     public EntityTeam Team { 
-        get => _team;
+        get => field;
 
         private set {
-            _team = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         } 
@@ -45,11 +41,14 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
 
     public override void _Ready()
     {
-        if (!Engine.IsEditorHint()) return;
+        if (!Engine.IsEditorHint())
+        {
+            return;
+        }
         
         var editorInspector = EditorInterface.Singleton.GetInspector();
 
-        editorInspector.PropertyEdited += OnEditorInspectorPropertyUpdated;
+        editorInspector.PropertyEdited += OnPropertyUpdatedInEditorInspector;
     }
 
     public override string[] _GetConfigurationWarnings()
@@ -57,11 +56,14 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
         return EntityUtils.GetConfigurationWarnings(this);
     }
 
-    private void OnEditorInspectorPropertyUpdated(string property)
+    private void OnPropertyUpdatedInEditorInspector(string property)
     {
         var editorInspector = EditorInterface.Singleton.GetInspector();
 
-        if (editorInspector.GetEditedObject() != this) return;
+        if (editorInspector.GetEditedObject() != this)
+        {
+            return;
+        }
 
         if (property == "collision_layer" | property == "collision_mask")
         {
