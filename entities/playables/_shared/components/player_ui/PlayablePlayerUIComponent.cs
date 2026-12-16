@@ -1,6 +1,7 @@
 using Godot;
 using Game.Entities.Components.Health;
 using System.Collections.Generic;
+using Game.Autoloads;
 
 namespace Game.Entities.Components;
 
@@ -51,6 +52,9 @@ public partial class PlayablePlayerUIComponent : Control
         if (!Engine.IsEditorHint())
         {
             HealthComponent?.HealthChanged += OnHealthChanged;
+
+            GameState.Instance.GUIDisplayed += OnGUIDisplayed;
+            GameState.Instance.NoGUIDisplayed += OnNoGUIDisplayed;
         }
     }
     
@@ -111,6 +115,9 @@ public partial class PlayablePlayerUIComponent : Control
         if (!Engine.IsEditorHint())
         {
             HealthComponent?.HealthChanged -= OnHealthChanged;
+
+            GameState.Instance.GUIDisplayed -= OnGUIDisplayed;
+            GameState.Instance.NoGUIDisplayed -= OnNoGUIDisplayed;
         }
     }
 
@@ -159,5 +166,15 @@ public partial class PlayablePlayerUIComponent : Control
 
     private void OnHealthChanged(float oldHealth, float newHealth) {
         UpdateHealthLabelAndProgressBar();
+    }
+
+    private void OnGUIDisplayed()
+    {
+        Visible = false;
+    }
+
+    private void OnNoGUIDisplayed()
+    {
+        Visible = true;
     }
 }

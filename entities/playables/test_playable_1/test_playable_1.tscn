@@ -90,6 +90,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="PlayerUI" parent="Components/UI" unique_id=42951505 node_paths=PackedStringArray("HealthComponent") instance=ExtResource("8_un7j1")]
 layout_mode = 1

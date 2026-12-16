@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Game.Autoloads;
 
 namespace Game.Entities.Components;
 
@@ -49,6 +50,15 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
 
     private float PlayableRotationY { get; set; } = 0.0f;
 
+    public override void _EnterTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            GameState.Instance.GUIDisplayed += OnGUIDisplayed;
+            GameState.Instance.NoGUIDisplayed += OnNoGUIDisplayed;
+        }
+    }
+
     public override void _Ready()
     {
         if (!Engine.IsEditorHint())
@@ -76,6 +86,11 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
             return;
         }
 
+        if (GameState.Instance.IsGUIDisplayed())
+        {
+            return;
+        }
+
         PlayableBody.Basis = new Basis(
 			new Quaternion(Vector3.Up, PlayableRotationY) 
 			* 
@@ -86,6 +101,11 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
     public override void _Input(InputEvent @event)
     {
         if (Engine.IsEditorHint())
+        {
+            return;
+        }
+
+        if (GameState.Instance.IsGUIDisplayed())
         {
             return;
         }
@@ -122,5 +142,23 @@ public partial class PlayableRotationHandlingByMouseComponent : Node
         }
         
         return warnings.ToArray();
+    }
+    public override void _ExitTree()
+    {
+        if (!Engine.IsEditorHint())
+        {
+            GameState.Instance.GUIDisplayed -= OnGUIDisplayed;
+            GameState.Instance.NoGUIDisplayed -= OnNoGUIDisplayed;
+        }
+    }
+
+    private void OnGUIDisplayed()
+    {
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+    }
+
+    private void OnNoGUIDisplayed()
+    {
+        Input.MouseMode = Input.MouseModeEnum.Captured;
     }
 }

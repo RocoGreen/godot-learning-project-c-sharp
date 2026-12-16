@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Bullets;
 using Godot;
+using Game.Autoloads;
 
 namespace Game.Entities.Components;
 
@@ -72,6 +73,11 @@ public partial class PlayableTestArcingProjectileWeapon1Component : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (Engine.IsEditorHint())
+        {
+            return;
+        }
+
+        if (GameState.Instance.IsGUIDisplayed())
         {
             return;
         }
