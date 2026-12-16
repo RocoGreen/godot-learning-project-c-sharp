@@ -8,8 +8,6 @@ namespace Game.Entities.Statuses;
 public abstract partial class EntityStatusReceiver<TRequest> : Node
     where TRequest : EntityStatusRequest
 {
-    private EntityStatusReceiverHubComponent _hub;
-
     public delegate void StatusActivatedDelegate(TRequest byRequest);
     public delegate void StatusDeactivatedDelegate(TRequest lastRequest);
     public delegate void StatusRequestAddedDelegate(TRequest addedRequest);
@@ -25,11 +23,11 @@ public abstract partial class EntityStatusReceiver<TRequest> : Node
 
     [Export]
     protected EntityStatusReceiverHubComponent Hub { 
-        get => _hub; 
+        get => field; 
 
         private set
         {
-            _hub = value;
+            field = value;
 
             UpdateConfigurationWarnings();
         }  

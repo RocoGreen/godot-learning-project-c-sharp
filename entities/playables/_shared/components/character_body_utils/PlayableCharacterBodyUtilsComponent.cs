@@ -78,9 +78,6 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
     private bool Flying { get; set; } = false;
 
     private readonly List<DisableRequest> DisableRequests = [];
-
-    private bool FlyingMovementRequestedThisFrame { get; set; } = false;
-    private Vector3 FinalDiagonalMovementVelocityOfThisFrame { get; set; } = Vector3.Zero;
     
     public override void _Ready()
     {
@@ -109,9 +106,6 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
-        FlyingMovementRequestedThisFrame = false;
-        FinalDiagonalMovementVelocityOfThisFrame = Vector3.Zero;
-
         HandleGravity(delta);
 
         HandleJumping();
@@ -119,11 +113,11 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         HandleRunningToggle();
         HandleFlyingToggle();
 
-        HandleDiagonalMovement();
-        HandleFlyingMovement();
+        var diagonalMovementRequested = HandleDiagonalMovement();
+        var flyingMovementRequested = HandleFlyingMovement();
 
-        HandleDiagonalMovementDeceleration(delta);
-        HandleFlyingMovementDeceleration(delta);
+        HandleDiagonalMovementDeceleration(diagonalMovementRequested, delta);
+        HandleFlyingMovementDeceleration(flyingMovementRequested, delta);
 
         PlayableCharacterBody.MoveAndSlide();
     }
@@ -195,6 +189,11 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
+        if (Flying)
+        {
+            return;
+        }
+
         PlayableCharacterBody.Velocity += PlayableCharacterBody.GetGravity() * (float)delta;
     }
 
@@ -211,18 +210,23 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
+        if (Flying)
+        {
+            return;
+        }
+
         var finalVelocity = PlayableCharacterBody.Velocity;
         finalVelocity.Y = ImpulseForceMetersForJumping;
 
         PlayableCharacterBody.Velocity = finalVelocity;
     }
 
-    private void HandleDiagonalMovement()
+    private bool HandleDiagonalMovement()
     {
         if (PlayableCharacterBody is null)
         {
             GD.PushError("Property `PlayableCharacterBody` is null.");
-            return;
+            return false;
         }
 
         var finalVelocity = Vector3.Zero;
@@ -274,51 +278,81 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             PlayableCharacterBody.Velocity = finalPlayableVelocity;
         }
 
-        FinalDiagonalMovementVelocityOfThisFrame = finalVelocity;
+        if (finalVelocity != Vector3.Zero)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
-    private void HandleFlyingMovement()
+    private bool HandleFlyingMovement()
     {
         if (PlayableCharacterBody is null)
         {
             GD.PushError("Property `PlayableCharacterBody` is null.");
-            return;
+            return false;
         }
 
         if (!Flying) 
         {
-            return;
+            return false;
         }
         
         var finalVelocity = PlayableCharacterBody.Velocity;
-        var flyingRequestedThisFrame = true;
+        float finalMovementSpeed = GetFinalMovementSpeed();
+
+        var flyingRequested = true;
 
         if (Input.IsActionPressed("ascend"))
         {
-            finalVelocity.Y = GetFinalMovementSpeed();
+            finalVelocity.Y = finalMovementSpeed;
         }
         else if (Input.IsActionPressed("descend"))
         {
-            finalVelocity.Y = -GetFinalMovementSpeed();
+            finalVelocity.Y = -finalMovementSpeed;
         }
-        else if (FinalDiagonalMovementVelocityOfThisFrame.Z != 0.0)
+        else if (Input.IsActionPressed("move_forward") | Input.IsActionPressed("move_backward"))
         {
-            finalVelocity.Y = FinalDiagonalMovementVelocityOfThisFrame.Y;
+            if (!(Input.IsActionPressed("move_forward") & Input.IsActionPressed("move_backward")))
+            {
+                if (Input.IsActionPressed("move_forward"))
+                {
+                    var forwardVector = -PlayableCharacterBody.GlobalBasis.Z.Normalized();
+                    var inputActionStrength = Input.GetActionStrength("move_forward");
+
+                    finalVelocity.Y = Vector3.Zero.Lerp(forwardVector, inputActionStrength).Y;
+                    finalVelocity.Y *= finalMovementSpeed;
+                }
+                else if (Input.IsActionPressed("move_backward"))
+                {
+                    var backwardVector = PlayableCharacterBody.GlobalBasis.Z.Normalized();
+                    var inputActionStrength = Input.GetActionStrength("move_backward");
+
+                    finalVelocity.Y = Vector3.Zero.Lerp(backwardVector, inputActionStrength).Y;
+                    finalVelocity.Y *= finalMovementSpeed;
+                }
+            }
         }
         else
         {
-            flyingRequestedThisFrame = false;
+            flyingRequested = false;
         }
         
         PlayableCharacterBody.Velocity = finalVelocity;
-        FlyingMovementRequestedThisFrame = flyingRequestedThisFrame;
+        return flyingRequested;
     }
 
-    private void HandleDiagonalMovementDeceleration(double delta)
+    private void HandleDiagonalMovementDeceleration(
+        bool diagonalMovementRequested, 
+        double delta
+    )
     {
         var finalVelocity = PlayableCharacterBody.Velocity;
 
-        if (finalVelocity.X != 0.0f & FinalDiagonalMovementVelocityOfThisFrame == Vector3.Zero)
+        if (finalVelocity.X != 0.0f & !diagonalMovementRequested)
         {
             finalVelocity.X = Mathf.MoveToward(
                 finalVelocity.X, 
@@ -327,7 +361,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             );
         }
         
-        if (finalVelocity.Z != 0.0f & FinalDiagonalMovementVelocityOfThisFrame == Vector3.Zero)
+        if (finalVelocity.Z != 0.0f & !diagonalMovementRequested)
         {
             finalVelocity.Z = Mathf.MoveToward(
                 finalVelocity.Z, 
@@ -339,7 +373,10 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         PlayableCharacterBody.Velocity = finalVelocity;
     }
 
-    private void HandleFlyingMovementDeceleration(double delta)
+    private void HandleFlyingMovementDeceleration(
+        bool flyingMovementRequested, 
+        double delta
+    )
     {
         if (!Flying)
         {
@@ -348,7 +385,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
 
         var finalVelocity = PlayableCharacterBody.Velocity;
 
-        if (finalVelocity.Y != 0.0f & !FlyingMovementRequestedThisFrame)
+        if (finalVelocity.Y != 0.0f & !flyingMovementRequested)
         {
             finalVelocity.Y = Mathf.MoveToward(
                 finalVelocity.Y, 
@@ -401,5 +438,5 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         }
     }
 
-    public partial class DisableRequest;
+    public class DisableRequest;
 }
