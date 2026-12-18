@@ -5,7 +5,7 @@ namespace Game.Entities.Statuses;
 public abstract partial class EntityStatusRequest(
     IEntity fromEntity,
     EntityStatusRequesterSource bySource
-)
+) : RefCounted
 {
     public IEntity FromEntity { get; protected set; } = fromEntity;
     public EntityStatusRequesterSource BySource { get; protected set; } = bySource;

@@ -6,17 +6,7 @@ namespace Game.Bullets;
 
 public partial class TestNpcTeam2WithGunWeaponBullet : ProjectileBullet
 {
-    public TestNpcTeam2WithGunWeaponBullet()
-    {
-        Launched += OnLaunched;
-        Collided += OnCollided;
-    }
-
-    private static readonly PackedScene BulletScene = GD.Load<PackedScene>("res://entities/npcs/test_npc_team_2_with_gun/components/weapon/bullet/test_npc_team_2_with_gun_weapon_bullet.tscn");
-
-    [ExportGroup("Dependencies From Bullet Scene")]
-    [Export]
-    private EntityHealthChangeRequesterSource PlaceholderHealthChangeRequesterSource;
+    private static readonly PackedScene BulletScene = GD.Load<PackedScene>("uid://b1drpeod5pich");
 
     private TestNpcTeam2WithGun TestNPCTeam2WithGun { get; set; }
 
@@ -32,12 +22,21 @@ public partial class TestNpcTeam2WithGunWeaponBullet : ProjectileBullet
         bullet.TestNPCTeam2WithGun = testNPCTeam2WithGun;
         bullet.LifetimeDurationSeconds = lifetimeDurationSeconds;
 
+        bullet.AddCollisionExceptionWith(testNPCTeam2WithGun.Body);
+
         return bullet;
     }
 
-    public override void _Ready()
+    public override void _EnterTree()
     {
-        AddCollisionExceptionWith(TestNPCTeam2WithGun.Body);
+        Launched += OnLaunched;
+        Collided += OnCollided;
+    }
+
+    public override void _ExitTree()
+    {
+        Launched -= OnLaunched;
+        Collided -= OnCollided;
     }
 
     private async void OnLaunched() 
@@ -58,19 +57,28 @@ public partial class TestNpcTeam2WithGunWeaponBullet : ProjectileBullet
         {
             GodotObject collider = collision.GetCollider(collisionIndex);
             
-            if (collider is not IEntity colliderEntity) continue;
+            if (collider is not IEntity colliderEntity)
+            {
+                continue;
+            }
 
             collidedWithAnEntity = true;
 
-            if (colliderEntity.HealthComponent is null) continue;
+            if (colliderEntity.HealthComponent is null)
+            {
+                continue;
+            }
 
             var healthDamageRequest = new EntityHealthDamageRequest(
                 10.0f,
                 TestNPCTeam2WithGun,
-                PlaceholderHealthChangeRequesterSource
+                EntityHealthChangeRequesterSource.Placeholder
             );
 
-            if (!colliderEntity.HealthComponent.CanRequestDamage(healthDamageRequest)) continue;
+            if (!colliderEntity.HealthComponent.CanRequestDamage(healthDamageRequest))
+            {
+                continue;
+            }
 
             colliderEntity.HealthComponent.Damage(healthDamageRequest);
         }

@@ -5,66 +5,95 @@ namespace Game.Bullets;
 [GlobalClass]
 public partial class ProjectileBullet : CharacterBody3D
 {
-    private bool _launched = false;
-    private bool _affectedByGravity = false;
-    private bool _collided = false;
+    [Signal]
+    public delegate void LaunchedEventHandler();
+    [Signal]
+    public delegate void CollidedEventHandler(KinematicCollision3D collision);
 
-    public delegate void LaunchedDelegate();
-    public delegate void CollidedDelegate(KinematicCollision3D collision);
-    
-    public event LaunchedDelegate Launched;
-    public event CollidedDelegate Collided;
+    private bool GotLaunched { get; set; } = false;
+    private bool IsAffectedByGravity { get; set; } = false;
+    private bool CollidedOnce { get; set; } = false;
 
     public override void _PhysicsProcess(double delta)
     {
-        if (!_launched | _collided) return;
+        if (!GotLaunched | CollidedOnce) 
+        {
+            return;
+        }
 
-        if (_affectedByGravity)
+        if (IsAffectedByGravity)
         {
             Velocity += GetGravity() * (float)delta;
         }
 
         KinematicCollision3D collision = MoveAndCollide(Velocity * (float)delta);
 
-        if (collision is null) return;
+        if (collision is null) 
+        {
+            return;
+        }
 
-        _collided = true;
-        Collided?.Invoke(collision);
+        CollidedOnce = true;
+        EmitSignal(SignalName.Collided, collision);
     }
 
     public void Launch(
-        Vector3 fromPosition, Vector3 towardsPosition, float atSpeed,
-        bool affectedByGravity = false, float withUpTilt = 0.0f
+        Vector3 fromGlobalPosition, Vector3 towardsGlobalPosition, 
+        float atSpeedMetersPerSecond, bool affectedByGravity = false, 
+        float withUpTiltMeters = 0.0f
     ) 
     {
-        LookAtFromPosition(fromPosition, towardsPosition);
+        if (fromGlobalPosition == towardsGlobalPosition)
+        {
+            GD.PushError(
+                "Parameters `fromGlobalPosition` and `towardsGlobalPosition` are equal."
+            );
+            return;
+        }
 
-        var finalVelocity = -GlobalBasis.Z.Normalized() * atSpeed;
-        finalVelocity.Y += withUpTilt;
+        if (atSpeedMetersPerSecond == 0.0f)
+        {
+            GD.PushError("Parameter `atSpeedMetersPerSecond` is `0.0f`.");
+            return;
+        }
 
-        Velocity = finalVelocity;
-
-        _affectedByGravity = affectedByGravity;
-
-        _launched = true;
-        Launched?.Invoke();
+        LaunchAtDirection(
+            fromGlobalPosition,
+            fromGlobalPosition.DirectionTo(towardsGlobalPosition),
+            atSpeedMetersPerSecond,
+            affectedByGravity,
+            withUpTiltMeters
+        );
     }
 
     public void LaunchAtDirection(
-        Vector3 fromPosition, Vector3 atDirection, float atSpeed,
-        bool affectedByGravity = false, float withUpTilt = 0.0f
+        Vector3 fromGlobalPosition, Vector3 atDirectionVector, 
+        float atSpeedMetersPerSecond, bool affectedByGravity = false, 
+        float withUpTiltMeters = 0.0f
     ) 
     {
-        GlobalPosition = fromPosition;
+        if (atDirectionVector == Vector3.Zero)
+        {
+            GD.PushError("Parameter `atDirectionVector` is `Vector3.Zero`.");
+            return;
+        }
 
-        var finalVelocity = atDirection * atSpeed;
-        finalVelocity.Y += withUpTilt;
+        if (atSpeedMetersPerSecond == 0.0f)
+        {
+            GD.PushError("Parameter `atSpeedMetersPerSecond` is `0.0f`.");
+            return;
+        }
+
+        GlobalPosition = fromGlobalPosition;
+
+        var finalVelocity = atDirectionVector * atSpeedMetersPerSecond;
+        finalVelocity.Y += withUpTiltMeters;
 
         Velocity = finalVelocity;
 
-        _affectedByGravity = affectedByGravity;
+        IsAffectedByGravity = affectedByGravity;
 
-        _launched = true;
-        Launched?.Invoke();
+        GotLaunched = true;
+        EmitSignal(SignalName.Launched);
     }
 }

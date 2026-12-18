@@ -7,7 +7,7 @@ public abstract partial class EntityHealthChangeRequest(
 
     IEntity fromEntity,
     EntityHealthChangeRequesterSource bySource
-)
+) : RefCounted
 {
     public float Amount { get; private set; } = amount;
 
@@ -21,7 +21,7 @@ public abstract partial class EntityHealthChangeRequest(
         {
             if (pushErrorIfInvalid)
             {
-                GD.PushError("Property `Amount` must be greater than 0.");
+                GD.PushError("Property `Amount` is less or equal than `0.0f`.");
             }
 
             return false;

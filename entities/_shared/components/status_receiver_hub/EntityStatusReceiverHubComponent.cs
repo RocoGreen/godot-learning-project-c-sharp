@@ -7,20 +7,21 @@ namespace Game.Entities.Components;
 [GlobalClass, Tool]
 public partial class EntityStatusReceiverHubComponent : Node
 {
-    private PhysicsBody3D _entityBody;
-
-    private EntityDamageBoostStatusReceiver _damageBoostReceiver;
-    
     [ExportGroup("Dependencies From Entity Scene")]
     [Export]
     public PhysicsBody3D EntityBody
     {
-        get => _entityBody;
+        get => field;
 
         private set
         {
-            _entityBody = value;
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
     }
@@ -29,14 +30,11 @@ public partial class EntityStatusReceiverHubComponent : Node
     [ExportSubgroup("Receivers")]
     [Export]
     public EntityDamageBoostStatusReceiver DamageBoostReceiver { 
-        get => _damageBoostReceiver;
+        get => field;
         
         private set
         {
-            _damageBoostReceiver = value;
-
-            if (!Engine.IsEditorHint()) return;
-
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }

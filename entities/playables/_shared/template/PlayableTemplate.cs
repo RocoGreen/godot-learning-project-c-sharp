@@ -8,9 +8,6 @@ namespace Game.Entities;
 [Tool]
 public partial class PlayableTemplate : CharacterBody3D, IPlayable
 {
-    private string _debugName = "Playable Template";
-    private EntityTeam _team = EntityTeam.InvalidTeam;
-
     public PhysicsBody3D Body => this;
     public CharacterBody3D CharacterBody => this;
 
@@ -23,33 +20,36 @@ public partial class PlayableTemplate : CharacterBody3D, IPlayable
     [ExportGroup("Entity Settings")]
     [Export]
     public string DebugName { 
-        get => _debugName;
+        get => field;
 
-        private set {
-            _debugName = value;
-
+        private set 
+        {
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }
 
     [Export]
     public EntityTeam Team { 
-        get => _team;
+        get => field;
 
-        private set {
-            _team = value;
-
+        private set 
+        {
+            field = value;
             UpdateConfigurationWarnings();
         } 
     }
 
     public override void _Ready()
     {
-        if (!Engine.IsEditorHint()) return;
+        if (!Engine.IsEditorHint())
+        {
+            return;
+        }
         
         var editorInspector = EditorInterface.Singleton.GetInspector();
 
-        editorInspector.PropertyEdited += OnEditorInspectorPropertyUpdated;
+        editorInspector.PropertyEdited += OnPropertyUpdatedInEditorInspector;
     }
 
     public override string[] _GetConfigurationWarnings()
@@ -57,11 +57,14 @@ public partial class PlayableTemplate : CharacterBody3D, IPlayable
         return EntityUtils.GetConfigurationWarnings(this, true);
     }
 
-    private void OnEditorInspectorPropertyUpdated(string property)
+    private void OnPropertyUpdatedInEditorInspector(string property)
     {
         var editorInspector = EditorInterface.Singleton.GetInspector();
 
-        if (editorInspector.GetEditedObject() != this) return;
+        if (editorInspector.GetEditedObject() != this)
+        {
+            return;
+        }
 
         if (property == "collision_layer" | property == "collision_mask")
         {

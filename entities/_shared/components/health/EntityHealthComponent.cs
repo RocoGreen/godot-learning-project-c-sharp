@@ -1,54 +1,71 @@
 using System;
-using Godot;
 using System.Collections.Generic;
+using Godot;
 
 namespace Game.Entities.Components.Health;
 
 [GlobalClass, Tool]
 public partial class EntityHealthComponent : Node
 {
-    private PhysicsBody3D _entityBody;
+    [Signal]
+    public delegate void HealthChangedEventHandler(float oldHealth, float newHealth);
 
-    private EntityHealthComponent() 
-    {
-        Healed += OnHealed;
-        Damaged += OnDamaged;
-    }
-
-    public delegate void HealthChangedDelegate(float oldHealth, float newHealth);
-
-    public delegate void HealedDelegate(
+    [Signal]
+    public delegate void HealedEventHandler(
         float finalAmount, float oldHealth, 
         float newHealth, EntityHealthHealingRequest request
     );
-
-    public delegate void DamagedDelegate(
+ 
+    [Signal]
+    public delegate void DamagedEventHandler(
         float finalAmount, float oldHealth, 
         float newHealth, EntityHealthDamageRequest request
     );
 
-    public event HealthChangedDelegate HealthChanged;
-    public event HealedDelegate Healed;
-    public event DamagedDelegate Damaged;
-
     [ExportGroup("Health Settings")]
     [Export]
-    public float CurrentHealth { get; private set; } = 100.0f;
+    public float CurrentHealth { 
+        get => field;
+
+        private set
+        {
+            field = Math.Max(value, 0.0f);
+        }
+    } = 100.0f;
+
     [Export]
-    public float MaximumHealth { get; private set; } = 200.0f;
+    public float MaximumHealth { 
+        get => field; 
+
+        private set
+        {
+            field = Math.Max(value, 0.0f);
+        }
+    } = 200.0f;
 
     [ExportGroup("Dependencies From Entity Scene")]
     [Export]
     private PhysicsBody3D EntityBody
     {
-        get => _entityBody;
+        get;
 
         set
         {
-            _entityBody = value;
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
 
+            field = value;
             UpdateConfigurationWarnings();
         }
+    }
+
+    public override void _EnterTree()
+    {
+        Healed += OnHealed;
+        Damaged += OnDamaged;
     }
 
     public override void _Ready()
@@ -91,14 +108,24 @@ public partial class EntityHealthComponent : Node
         return warnings.ToArray();
     }
 
+    public override void _ExitTree()
+    {
+        Healed -= OnHealed;
+        Damaged -= OnDamaged;
+    }
+
     public void Heal(EntityHealthHealingRequest byRequest)
     {
-        if (!CanRequestHeal(byRequest)) return;
+        if (!CanRequestHeal(byRequest)) 
+        {
+            return;
+        }
 
         float oldHealth = CurrentHealth;
         float newHealth = Math.Clamp(CurrentHealth + byRequest.Amount, 0.0f, MaximumHealth);
 
-        if (oldHealth == newHealth) {
+        if (oldHealth == newHealth) 
+        {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
             return;
         }
@@ -107,18 +134,22 @@ public partial class EntityHealthComponent : Node
 
         float finalAmount = newHealth - oldHealth;
 
-        HealthChanged?.Invoke(oldHealth, newHealth);
-        Healed?.Invoke(finalAmount, oldHealth, newHealth, byRequest);
+        EmitSignal(SignalName.HealthChanged, oldHealth, newHealth);
+        EmitSignal(SignalName.Healed, finalAmount, oldHealth, newHealth, byRequest);
     }
 
-    public void Damage(EntityHealthDamageRequest byDamageRequest)
+    public void Damage(EntityHealthDamageRequest byRequest)
     {
-        if (!CanRequestDamage(byDamageRequest)) return;
+        if (!CanRequestDamage(byRequest)) 
+        {
+            return;
+        }
 
         float oldHealth = CurrentHealth;
-        float newHealth = Math.Clamp(CurrentHealth - byDamageRequest.Amount, 0.0f, MaximumHealth);
+        float newHealth = Math.Clamp(CurrentHealth - byRequest.Amount, 0.0f, MaximumHealth);
 
-        if (oldHealth == newHealth) {
+        if (oldHealth == newHealth) 
+        {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
             return;
         }
@@ -127,8 +158,8 @@ public partial class EntityHealthComponent : Node
 
         float finalAmount = oldHealth - newHealth;
 
-        HealthChanged?.Invoke(oldHealth, newHealth);
-        Damaged?.Invoke(finalAmount, oldHealth, newHealth, byDamageRequest);
+        EmitSignal(SignalName.HealthChanged, oldHealth, newHealth);
+        EmitSignal(SignalName.Damaged, finalAmount, oldHealth, newHealth, byRequest);
     }
 
     public bool CanRequestHeal(EntityHealthHealingRequest request)
@@ -136,28 +167,24 @@ public partial class EntityHealthComponent : Node
         if (request is null)
         {
             GD.PushError("Parameter `request` is null.");
-
             return false;
         }
 
         if (!request.IsValid())
         {
             GD.PushError("Parameter `request` is invalid.");
-
             return false;
         }
 
         if (EntityBody is null)
         {
             GD.PushError("Property `EntityBody` is null.");
-
             return false;
         }
 
         if (EntityBody is not IEntity entity)
         {
             GD.PushError("Property `EntityBody` is not an `IEntity`.");
-
             return false;
         }
 
@@ -179,28 +206,24 @@ public partial class EntityHealthComponent : Node
         if (request is null)
         {
             GD.PushError("Parameter `request` is null.");
-
             return false;
         }
 
         if (!request.IsValid())
         {
             GD.PushError("Parameter `request` is invalid.");
-
             return false;
         }
 
         if (EntityBody is null)
         {
             GD.PushError("Property `EntityBody` is null.");
-
             return false;
         }
 
         if (EntityBody is not IEntity entity)
         {
             GD.PushError("Property `EntityBody` is not an `IEntity`.");
-
             return false;
         }
 
@@ -219,12 +242,26 @@ public partial class EntityHealthComponent : Node
 
     public bool IsHealthFull()
     {
-        return CurrentHealth >= MaximumHealth;
+        if (CurrentHealth >= MaximumHealth)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
 
     public bool IsHealthEmpty()
     {
-        return CurrentHealth <= 0.0f;
+        if (CurrentHealth <= 0.0f)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
     
     private void OnHealed(

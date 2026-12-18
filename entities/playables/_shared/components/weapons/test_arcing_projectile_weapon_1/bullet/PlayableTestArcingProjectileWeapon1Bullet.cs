@@ -4,13 +4,7 @@ namespace Game.Bullets;
 
 public partial class PlayableTestArcingProjectileWeapon1Bullet : ProjectileBullet
 {
-    public PlayableTestArcingProjectileWeapon1Bullet()
-    {
-        Launched += OnLaunched;
-        Collided += OnCollided;
-    }
-
-    private static readonly PackedScene BulletScene = GD.Load<PackedScene>("res://entities/playables/_shared/components/weapons/test_arcing_projectile_weapon_1/bullet/playable_test_arcing_projectile_weapon_1_bullet.tscn");
+    private static readonly PackedScene BulletScene = GD.Load<PackedScene>("uid://c5k8aldwoo6wm");
 
     private PhysicsBody3D PlayableBody { get; set; }
 
@@ -26,12 +20,21 @@ public partial class PlayableTestArcingProjectileWeapon1Bullet : ProjectileBulle
         bullet.LifetimeDurationSeconds = lifetimeDurationSeconds;
         bullet.PlayableBody = playableBody;
 
+        bullet.AddCollisionExceptionWith(playableBody);
+
         return bullet;
     }
-    
-    public override void _Ready()
+
+    public override void _EnterTree()
     {
-        AddCollisionExceptionWith(PlayableBody);
+        Launched += OnLaunched;
+        Collided += OnCollided;
+    }
+
+    public override void _ExitTree()
+    {
+        Launched -= OnLaunched;
+        Collided -= OnCollided;
     }
 
     private async void OnLaunched() 

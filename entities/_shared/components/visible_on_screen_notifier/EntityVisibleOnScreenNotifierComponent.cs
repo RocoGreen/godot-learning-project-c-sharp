@@ -1,43 +1,36 @@
 using System.Collections.Generic;
 using Godot;
-using Game.Autoloads;
 
 namespace Game.Entities.Components;
 
 [GlobalClass, Tool]
 public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNotifier3D
 {
-    private PhysicsBody3D _entityBody;
-
-    [ExportGroup("Dependencies From Entity Scene")]
-    [Export]
-    private PhysicsBody3D EntityBody
-    {
-        get => _entityBody;
-
-        set
-        {
-            _entityBody = value;
-
-            UpdateConfigurationWarnings();
-        }
-    }
-
     private EntityVisibleOnScreenNotifierComponent()
     {
         ScreenEntered += OnScreenEntered;
         ScreenExited += OnScreenExited;
     }
 
-    public static List<IEntity> GetEntitiesVisibleOnScreen()
-    {
-        if (GameState.Instance is null)
-        {
-            GD.PushError("Property `GameState.Instance` is null.");
-            return [];
-        }
+    public static readonly List<IEntity> EntitiesVisibleOnScreen = [];
 
-        return GameState.Instance.EntitiesVisibleOnScreen;
+    [ExportGroup("Dependencies From Entity Scene")]
+    [Export]
+    private PhysicsBody3D EntityBody
+    {
+        get;
+
+        set
+        {
+            if (Engine.IsEditorHint() & value is not IEntity)
+            {
+                GD.PrintErr("Provided `PhysicsBody3D` is not an `IEntity`.");
+                return;
+            }
+
+            field = value;
+            UpdateConfigurationWarnings();
+        }
     }
 
     public override void _Ready()
@@ -51,11 +44,6 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             else if (EntityBody is not IEntity)
             {
                 GD.PushError("Property `EntityBody` is not an `IEntity`.");
-            }
-
-            if (GameState.Instance is null)
-            {
-                GD.PushError("Property `GameState.Instance` is null.");
             }
         }
     }
@@ -76,11 +64,6 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
                 warnings.Add("Property `EntityBody` is not an `IEntity`.");
             }
         }
-
-        if (GameState.Instance is null)
-        {
-            warnings.Add("Property `GameState.Instance` is null.");
-        }
         
         return warnings.ToArray();
     }
@@ -98,25 +81,14 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             GD.PushError("Property `EntityBody` is not an `IEntity`.");
             return;
         }
-
-        if (GameState.Instance is null)
-        {
-            GD.PushError("Property `GameState.Instance` is null.");
-            return;
-        }
-
-        if (GameState.Instance.EntitiesVisibleOnScreen is null)
-        {
-            GD.PushError("Property `GameState.Instance.EntitiesVisibleOnScreen` is null.");
-            return;
-        }
         
-        if (GameState.Instance.EntitiesVisibleOnScreen.Contains(entity)) {
-            GD.PushWarning("Property `Entity` is already in the list of visible entities.");
+        if (EntitiesVisibleOnScreen.Contains(entity)) 
+        {
+            GD.PushError("Property `Entity` is already in `EntitiesVisibleOnScreen` array property.");
             return;
         }
 
-        GameState.Instance.EntitiesVisibleOnScreen.Add(entity);
+        EntitiesVisibleOnScreen.Add(entity);
     }
 
     private void OnScreenExited()
@@ -133,24 +105,12 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             return;
         }
 
-        if (GameState.Instance is null)
+        if (!EntitiesVisibleOnScreen.Contains(entity)) 
         {
-            GD.PushError("Property `GameState.Instance` is null.");
+            GD.PushError("Property `Entity` is not in `EntitiesVisibleOnScreen` array property.");
             return;
         }
 
-        if (GameState.Instance.EntitiesVisibleOnScreen is null)
-        {
-            GD.PushError("Property `GameState.Instance.EntitiesVisibleOnScreen` is null.");
-            return;
-        }
-
-        if (!GameState.Instance.EntitiesVisibleOnScreen.Contains(entity)) 
-        {
-            GD.PushWarning("Property `Entity` is not in the list of visible entities.");
-            return;
-        }
-
-        GameState.Instance.EntitiesVisibleOnScreen.Remove(entity);
+        EntitiesVisibleOnScreen.Remove(entity);
     }
 }
