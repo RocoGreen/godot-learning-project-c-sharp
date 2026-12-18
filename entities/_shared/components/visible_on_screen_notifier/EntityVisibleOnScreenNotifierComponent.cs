@@ -82,7 +82,8 @@ public partial class EntityVisibleOnScreenNotifierComponent : VisibleOnScreenNot
             return;
         }
         
-        if (EntitiesVisibleOnScreen.Contains(entity)) {
+        if (EntitiesVisibleOnScreen.Contains(entity)) 
+        {
             GD.PushError("Property `Entity` is already in `EntitiesVisibleOnScreen` array property.");
             return;
         }

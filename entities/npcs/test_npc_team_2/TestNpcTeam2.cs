@@ -20,7 +20,8 @@ public partial class TestNpcTeam2 : StaticBody3D, INPC
     public string DebugName { 
         get => field;
 
-        private set {
+        private set 
+        {
             field = value;
             UpdateConfigurationWarnings();
         } 
@@ -30,7 +31,8 @@ public partial class TestNpcTeam2 : StaticBody3D, INPC
     public EntityTeam Team { 
         get => field;
 
-        private set {
+        private set 
+        {
             field = value;
             UpdateConfigurationWarnings();
         } 

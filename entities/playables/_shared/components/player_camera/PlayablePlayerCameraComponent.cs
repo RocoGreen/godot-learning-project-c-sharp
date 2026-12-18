@@ -32,24 +32,22 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     [Export]
     private SpringArm3D CameraPivotSpringArm 
     {
-        get;
+        get => field;
         
         set 
         {
             field = value;
-
             UpdateConfigurationWarnings();
         }
     }
     [Export]
     private Camera3D Camera3D
     {
-        get;
+        get => field;
         
         set 
         {
             field = value;
-
             UpdateConfigurationWarnings();
         }
     }
@@ -58,7 +56,7 @@ public partial class PlayablePlayerCameraComponent : Marker3D
     [Export]
     private float FollowingSmoothness
     {
-        get;
+        get => field;
         
         set 
         {
@@ -211,7 +209,8 @@ public partial class PlayablePlayerCameraComponent : Marker3D
                 rayExclusionsByObjectRid
             );
 
-            if (rayToHitObjectAimedAtInfo.ContainsKey("position")) {
+            if (rayToHitObjectAimedAtInfo.ContainsKey("position")) 
+            {
                 rayToHitObjectAimedAtInfo.TryGetValue("position", out var rayCollisionPoint);
 
                 positionToPointAtAimDirection = rayCollisionPoint.AsVector3();

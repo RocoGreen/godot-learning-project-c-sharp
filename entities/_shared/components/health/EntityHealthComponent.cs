@@ -124,7 +124,8 @@ public partial class EntityHealthComponent : Node
         float oldHealth = CurrentHealth;
         float newHealth = Math.Clamp(CurrentHealth + byRequest.Amount, 0.0f, MaximumHealth);
 
-        if (oldHealth == newHealth) {
+        if (oldHealth == newHealth) 
+        {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
             return;
         }
@@ -147,7 +148,8 @@ public partial class EntityHealthComponent : Node
         float oldHealth = CurrentHealth;
         float newHealth = Math.Clamp(CurrentHealth - byRequest.Amount, 0.0f, MaximumHealth);
 
-        if (oldHealth == newHealth) {
+        if (oldHealth == newHealth) 
+        {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
             return;
         }

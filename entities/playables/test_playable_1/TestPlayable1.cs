@@ -21,9 +21,9 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
     public string DebugName { 
         get => field;
 
-        private set {
+        private set 
+        {
             field = value;
-
             UpdateConfigurationWarnings();
         } 
     }
@@ -32,9 +32,9 @@ public partial class TestPlayable1 : CharacterBody3D, IPlayable
     public EntityTeam Team { 
         get => field;
 
-        private set {
+        private set 
+        {
             field = value;
-
             UpdateConfigurationWarnings();
         } 
     }

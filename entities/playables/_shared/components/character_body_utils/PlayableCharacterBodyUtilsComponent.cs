@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using Game.RequestSystem;
 
 namespace Game.Entities.Components;
 
 [GlobalClass, Tool]
 public partial class PlayableCharacterBodyUtilsComponent : Node
 {
+    public RequestsHandler<Request> DisableRequestsHandler { get; private set; } = new();
+
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
     private CharacterBody3D PlayableCharacterBody 
@@ -76,8 +79,6 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
 
     private bool Running { get; set; } = false;
     private bool Flying { get; set; } = false;
-
-    private readonly List<DisableRequest> DisableRequests = [];
     
     public override void _Ready()
     {
@@ -101,7 +102,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
-        if (DisableRequests.Count > 0)
+        if (DisableRequestsHandler.Requests.Count > 0)
         {
             return;
         }
@@ -140,40 +141,6 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         }
         
         return warnings.ToArray();
-    }
-
-    public void AddDisableRequest(DisableRequest request)
-    {
-        if (request is null)
-        {
-            GD.PushError("Parameter `request` is null");
-            return;
-        }
-
-        if (DisableRequests.Contains(request))
-        {
-            GD.PushError("Parameter `request` is already in array property `DisableRequests`");
-            return;  
-        }
-
-        DisableRequests.Add(request);
-    }
-
-    public void RemoveDisableRequest(DisableRequest request)
-    {
-        if (request is null)
-        {
-            GD.PushError("Parameter `request` is null");
-            return;
-        }
-
-        if (DisableRequests.Contains(request))
-        {
-            GD.PushError("Parameter `request` is not in array property `DisableRequests`");
-            return;  
-        }
-
-        DisableRequests.Remove(request);
     }
 
     private void HandleGravity(double delta)
@@ -437,6 +404,4 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return MovementSpeedMetersPerSecond;
         }
     }
-
-    public class DisableRequest;
 }

@@ -157,7 +157,8 @@ public partial class PlayablePlayerUIComponent : Control
         HealthProgressBar.Value = currentHealth;
     }
 
-    private void OnHealthChanged(float oldHealth, float newHealth) {
+    private void OnHealthChanged(float oldHealth, float newHealth) 
+    {
         UpdateHealthLabelAndProgressBar();
     }
 }

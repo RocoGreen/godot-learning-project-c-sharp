@@ -28,7 +28,6 @@ public abstract partial class EntityStatusReceiver<TRequest> : Node
         private set
         {
             field = value;
-
             UpdateConfigurationWarnings();
         }  
     }
