@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using Game.RequestSystem;
+using Game.Autoloads;
 
 namespace Game.Entities.Components;
 
@@ -109,13 +110,19 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
 
         HandleGravity(delta);
 
-        HandleJumping();
+        var diagonalMovementRequested = false;
+        var flyingMovementRequested = false;
 
-        HandleRunningToggle();
-        HandleFlyingToggle();
+        if (!GameState.Instance.IsGUIDisplayed())
+        {
+            HandleJumping();
 
-        var diagonalMovementRequested = HandleDiagonalMovement();
-        var flyingMovementRequested = HandleFlyingMovement();
+            HandleRunningToggle();
+            HandleFlyingToggle();
+
+            diagonalMovementRequested = HandleDiagonalMovement();
+            flyingMovementRequested = HandleFlyingMovement();
+        }
 
         HandleDiagonalMovementDeceleration(diagonalMovementRequested, delta);
         HandleFlyingMovementDeceleration(flyingMovementRequested, delta);
