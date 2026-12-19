@@ -10,6 +10,7 @@ namespace Game.Entities.Components;
 public partial class PlayableCharacterBodyUtilsComponent : Node
 {
     public RequestsHandler<Request> DisableRequestsHandler { get; private set; } = new();
+    public RequestsHandler<Request> FlyingRequestsHandler { get; private set; } = new();
 
     [ExportGroup("Dependencies From Playable Scene")]
     [Export]
@@ -54,7 +55,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         }
     } = 100.0f;
     
-    [ExportSubgroup("Running Related Settings")]
+    [ExportSubgroup("RunningRequestedByPlayer Related Settings")]
     [Export]
     private float MovementSpeedMetersPerSecondWhenRunning
     {
@@ -78,8 +79,8 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         }
     } = 8.0f;
 
-    private bool Running { get; set; } = false;
-    private bool Flying { get; set; } = false;
+    private bool RunningRequestedByPlayer { get; set; } = false;
+    private bool FlyingRequestedByPlayer { get; set; } = false;
     
     public override void _Ready()
     {
@@ -117,8 +118,8 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         {
             HandleJumping();
 
-            HandleRunningToggle();
-            HandleFlyingToggle();
+            HandleRunningRequestedByPlayerToggle();
+            HandleFlyingRequestedByPlayerToggle();
 
             diagonalMovementRequested = HandleDiagonalMovement();
             flyingMovementRequested = HandleFlyingMovement();
@@ -163,7 +164,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
-        if (Flying)
+        if (IsFlying())
         {
             return;
         }
@@ -184,7 +185,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return;
         }
 
-        if (Flying)
+        if (IsFlying())
         {
             return;
         }
@@ -270,7 +271,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
             return false;
         }
 
-        if (!Flying) 
+        if (!IsFlying()) 
         {
             return false;
         }
@@ -352,7 +353,7 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         double delta
     )
     {
-        if (!Flying)
+        if (!IsFlying())
         {
             return;
         }
@@ -371,38 +372,38 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         PlayableCharacterBody.Velocity = finalVelocity;
     }
 
-    private void HandleFlyingToggle()
+    private void HandleFlyingRequestedByPlayerToggle()
     {
         if (!Input.IsActionJustPressed("toggle_flying_mode")) 
         {
             return;
         }
 
-        if (Flying)
+        if (FlyingRequestedByPlayer)
         {
-            Flying = false;
+            FlyingRequestedByPlayer = false;
         }
         else
         {
-            Flying = true;
+            FlyingRequestedByPlayer = true;
         }
     }
 
-    private void HandleRunningToggle()
+    private void HandleRunningRequestedByPlayerToggle()
     {
         if (Input.IsActionPressed("run"))
         {
-            Running = true;
+            RunningRequestedByPlayer = true;
         }
         else
         {
-            Running = false;
+            RunningRequestedByPlayer = false;
         }
     }
 
     private float GetFinalMovementSpeed()
     {
-        if (Running)
+        if (RunningRequestedByPlayer)
         {
             return MovementSpeedMetersPerSecondWhenRunning;
         }
@@ -410,5 +411,20 @@ public partial class PlayableCharacterBodyUtilsComponent : Node
         {
             return MovementSpeedMetersPerSecond;
         }
+    }
+
+    private bool IsFlying()
+    {
+        if (FlyingRequestsHandler.Requests.Count > 0)
+        {
+            return true;
+        }
+
+        if (FlyingRequestedByPlayer)
+        {
+            return true;
+        }
+
+        return false;
     }
 }

@@ -1,7 +1,7 @@
 using Game.Entities.Components.Health;
 using Godot;
 
-namespace Game.Entities.Playables.Mercy.Components;
+namespace Game.Entities.Playables.Mercy.Components.Abilities;
 
 [GlobalClass]
 public partial class PlayableMercyRegenerationAbilityComponent : Node
@@ -18,44 +18,45 @@ public partial class PlayableMercyRegenerationAbilityComponent : Node
 
     [ExportGroup("Dependencies from Component Scene")]
     [Export]
-    private Timer StartWithDelayTimer { get; set; }
+    private Timer ActivationTimeTimer { get; set; }
 
     [ExportGroup("Ability Settings")]
     [Export]
     private float HealingAmountPerSecond { get; set; } = 20.0f;
 
     [Export]
-    private float TimeSecondsToActivate { get; set; } = 3.0f;
+    private float TimeInSecondsToActivate { get; set; } = 3.0f;
 
-    private bool Active { get; set; } = false;
+    private bool Activating { get; set; } = false;
+    private bool Activated { get; set; } = false;
 
     public override void _Ready()
     {
-        StartWithDelayTimer.Timeout += OnStartWithDelayTimerTimeout;
+        ActivationTimeTimer.Timeout += OnActivationTimeTimerTimeout;
         HealthComponent.Damaged += OnDamaged;
     }
 
     public override void _Process(double delta)
     {
-        if (UltimateComponent.Active & !HealthComponent.IsHealthFull())
+        if (UltimateComponent.Activated & !HealthComponent.IsHealthFull())
         {
             ApplyHealing(delta);
             return;
         }
 
-        if (Active)
+        if (Activated)
         {
             if (!HealthComponent.IsHealthFull()) {
                 ApplyHealing(delta);
             }
             else
             {
-                Active = false;
+                Deactivate();
             }
         }
-        else if (StartWithDelayTimer.IsStopped() & !HealthComponent.IsHealthFull())
+        else if (!Activating)
         {
-            StartWithDelayTimer.Start(TimeSecondsToActivate);
+            Activate();
         }
     }
 
@@ -67,9 +68,44 @@ public partial class PlayableMercyRegenerationAbilityComponent : Node
             new EntityHealthChangeRequesterSource()
         );
 
-        if (!HealthComponent.CanRequestHeal(healthHealingRequest)) return;
+        if (!HealthComponent.CanRequestHeal(healthHealingRequest)) 
+        {
+            return;
+        }
 
         HealthComponent.Heal(healthHealingRequest);
+    }
+
+    private void Activate()
+    {
+        if (HealthComponent.IsHealthFull()) 
+        {
+            return;
+        }
+
+        Activating = true;
+        ActivationTimeTimer.Start(TimeInSecondsToActivate);
+    }
+
+    private void ContinueActivationAfterActivationTime()
+    {
+        Activating = false;
+        Activated = true;
+    }
+
+    private void StopActivation()
+    {
+        if (!ActivationTimeTimer.IsStopped())
+        {
+            ActivationTimeTimer.Stop();
+        }
+        
+        Activating = false;
+    }
+
+    private void Deactivate()
+    {
+        Activated = false;
     }
 
     private void OnDamaged(
@@ -77,19 +113,20 @@ public partial class PlayableMercyRegenerationAbilityComponent : Node
         float newHealth, EntityHealthDamageRequest request
     )
     {
-        StartWithDelayTimer.Stop();
-
-        Active = false;
-
-        if (HealthComponent.IsHealthFull()) return;
+        if (Activated)
+        {
+            Deactivate();
+        }
+        else if (Activating)
+        {
+            StopActivation();
+        }
         
-        StartWithDelayTimer.Start(TimeSecondsToActivate);
+        Activate();
     }
 
-    private void OnStartWithDelayTimerTimeout()
+    private void OnActivationTimeTimerTimeout()
     {
-        if (HealthComponent.IsHealthFull()) return;
-
-        Active = true;
+        ContinueActivationAfterActivationTime();
     }
 }

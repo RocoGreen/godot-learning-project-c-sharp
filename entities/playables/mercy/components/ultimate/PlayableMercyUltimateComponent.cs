@@ -1,21 +1,22 @@
 using Game.Entities.Components;
 using Godot;
+using Game.RequestSystem;
 
 namespace Game.Entities.Playables.Mercy.Components;
 
-[GlobalClass]
+[GlobalClass, Tool]
 public partial class PlayableMercyUltimateComponent : Node
 {
-    public delegate void OnStartingWithDelayDelegate();
-    public delegate void OnStartedDelegate();
-    public delegate void OnEndedDelegate();
+    public delegate void StartingDelegate();
+    public delegate void StartedDelegate();
+    public delegate void EndedDelegate();
 
-    public event OnStartingWithDelayDelegate OnStartingWithDelay;
-    public event OnStartedDelegate OnStarted;
-    public event OnEndedDelegate OnEnded;
+    public event StartingDelegate Starting;
+    public event StartedDelegate Started;
+    public event EndedDelegate Ended;
 
-    public bool StartingWithDelay { get; private set; } = false;
-    public bool Active { get; private set; } = false;
+    public bool Activating { get; private set; } = false;
+    public bool Activated { get; private set; } = false;
 
     [ExportGroup("Dependencies from Mercy Scene")]
     [Export]
@@ -23,66 +24,91 @@ public partial class PlayableMercyUltimateComponent : Node
 
     [ExportGroup("Dependencies from Component Scene")]
     [Export]
-    private Timer StartDelayTimer { get; set; }
+    private Timer ActivationTimeTimer { get; set; }
 
     [Export]
     private Timer DurationTimer { get; set; }
 
     [ExportGroup("Ultimate Settings")]
     [Export]
-    private float DurationSeconds { get; set; } = 10.0f;
+    private float TimeInSecondsToActivate { get; set; } = 0.5f;
 
     [Export]
-    private float TimeSecondsToActivate { get; set; } = 0.5f;
+    private float DurationSeconds { get; set; } = 10.0f;
 
-    private PlayableCharacterBodyUtilsComponent.FlyingRequest CharacterBodyUtilsFlyingRequest { 
-        get; set; 
-    }
+    private Request CharacterBodyUtilsFlyingRequest { get; set; } = new();
 
     public override void _Ready()
     {
-        StartDelayTimer.Timeout += OnStartDelayTimerTimeout;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
+
+        ActivationTimeTimer.Timeout += OnActivationTimeTimerTimeout;
         DurationTimer.Timeout += OnDurationTimerTimeout;
     }
 
     public override void _Process(double delta)
     {
-        if (!Input.IsActionJustPressed("ultimate")) return;
-        if (StartingWithDelay | Active) return;
+        if (Engine.IsEditorHint())
+        {
+            return;
+        }
 
-        StartingWithDelay = true;
-        OnStartingWithDelay?.Invoke();
+        if (!Input.IsActionJustPressed("ultimate"))
+        {
+            return;
+        }
 
-        StartDelayTimer.Start(TimeSecondsToActivate);
+        if (Activating | Activated) 
+        {
+            return;
+        }
 
-        GD.Print("Mercy Ultimate is now starting with delay !");
+        Activate();
     }
 
-    private void OnStartDelayTimerTimeout()
+    private void Activate()
     {
-        StartingWithDelay = false;
-        Active = true;
+        Activating = true;
 
-        CharacterBodyUtilsFlyingRequest = new PlayableCharacterBodyUtilsComponent.FlyingRequest();
-        CharacterBodyUtilsComponent.AddFlyingRequest(CharacterBodyUtilsFlyingRequest);
+        CharacterBodyUtilsComponent.FlyingRequestsHandler.AddRequest(CharacterBodyUtilsFlyingRequest);
 
-        OnStarted?.Invoke();
-        
+        ActivationTimeTimer.Start(TimeInSecondsToActivate);
+        Starting?.Invoke();
+
+        GD.Print("Mercy's Ultimate is activating...");
+    }
+
+    private void ContinueActivationAfterActivationTime()
+    {
+        Activating = false;
+
         DurationTimer.Start(DurationSeconds);
+        Activated = true;
+        Started?.Invoke();
+        
+        GD.Print("Mercy's Ultimate is activated!");
+    }
 
-        GD.Print("Mercy Ultimate is now active!");
+    private void Deactivate()
+    {
+        CharacterBodyUtilsComponent.FlyingRequestsHandler.RemoveRequest(CharacterBodyUtilsFlyingRequest);
+
+        Activated = false;
+        Ended?.Invoke();
+        
+        GD.Print("Mercy's Ultimate has ended.");
+    }
+
+    private void OnActivationTimeTimerTimeout()
+    {
+        ContinueActivationAfterActivationTime();
     }
 
     private void OnDurationTimerTimeout()
     {
-        StartingWithDelay = false;
-        Active = false;
-
-        CharacterBodyUtilsComponent.RemoveFlyingRequest(CharacterBodyUtilsFlyingRequest);
-        CharacterBodyUtilsFlyingRequest = null;
-
-        OnEnded?.Invoke();
-        
-        GD.Print("Mercy Ultimate has ended!");
+        Deactivate();
     }
 }

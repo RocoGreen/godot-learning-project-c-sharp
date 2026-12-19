@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://cgediktgifk5o"]
+
+[ext_resource type="Script" uid="uid://ssy867w6xm3l" path="res://entities/playables/mercy/components/weapons/staff/PlayableMercyStaffWeaponComponent.cs" id="1_tbust"]
+[ext_resource type="PackedScene" path="res://addons/debug_draw/debug_draw_3d.tscn" id="2_pfo5q"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jbag1"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 1.5
+
+[node name="PlayableMercyStaffWeaponComponent" type="Node3D" unique_id=1776139651 node_paths=PackedStringArray("MeshInstance", "BeamTargetEntityFinderRayCast", "BeamLingerEffectTimer", "TimeToHoldWeaponTimer", "DebugDraw")]
+script = ExtResource("1_tbust")
+MeshInstance = NodePath("MeshInstance3D")
+BeamTargetEntityFinderRayCast = NodePath("BeamTargetEntityFinderRayCast3D")
+BeamLingerEffectTimer = NodePath("Timers/BeamLingerEffectTimer")
+TimeToHoldWeaponTimer = NodePath("Timers/TimeToHoldWeaponTimer")
+DebugDraw = NodePath("DebugDraw3D")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1336479738]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_jbag1")
+
+[node name="BeamTargetEntityFinderRayCast3D" type="RayCast3D" parent="." unique_id=1262701515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.75)
+enabled = false
+target_position = Vector3(0, 0, 0)
+collision_mask = 3
+
+[node name="Timers" type="Node" parent="." unique_id=515447595]
+
+[node name="BeamLingerEffectTimer" type="Timer" parent="Timers" unique_id=1690543464]
+process_callback = 0
+one_shot = true
+
+[node name="TimeToHoldWeaponTimer" type="Timer" parent="Timers" unique_id=261055955]
+one_shot = true
+
+[node name="DebugDraw3D" parent="." unique_id=1467918534 instance=ExtResource("2_pfo5q")]

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bk1gw2g44tr1p"]
+
+[ext_resource type="Script" uid="uid://dv663q8cb8vm3" path="res://entities/playables/mercy/components/weapons/_shared/manager/PlayableMercyWeaponsManagerComponent.cs" id="1_vkokh"]
+
+[node name="PlayableMercyWeaponsManagerComponent" type="Node" unique_id=827602082]
+script = ExtResource("1_vkokh")

@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://c272nyu38jkbr" path="res://entities/playables/mercy/components/abilities/regeneration/PlayableMercyRegenerationAbilityComponent.cs" id="1_yqyec"]
 
-[node name="PlayableMercyRegenerationAbilityComponent" type="Node" unique_id=1365218615 node_paths=PackedStringArray("StartWithDelayTimer")]
+[node name="PlayableMercyRegenerationAbilityComponent" type="Node" unique_id=1365218615 node_paths=PackedStringArray("ActivationTimeTimer")]
 script = ExtResource("1_yqyec")
-StartWithDelayTimer = NodePath("StartWithDelayTimer")
+ActivationTimeTimer = NodePath("ActivationTimeTimer")
 
-[node name="StartWithDelayTimer" type="Timer" parent="." unique_id=27781516]
+[node name="ActivationTimeTimer" type="Timer" parent="." unique_id=27781516]
 one_shot = true

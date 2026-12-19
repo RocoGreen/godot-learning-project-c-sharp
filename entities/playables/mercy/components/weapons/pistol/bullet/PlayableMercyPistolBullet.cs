@@ -2,7 +2,7 @@ using Godot;
 using Game.Entities.Components.Health;
 using Game.Bullets;
 
-namespace Game.Entities.Playables.Mercy.Components.Pistol;
+namespace Game.Entities.Playables.Mercy.Components.Weapons.Pistol;
 
 public partial class PlayableMercyPistolBullet : ProjectileBullet
 {

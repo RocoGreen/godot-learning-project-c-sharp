@@ -12,7 +12,10 @@
 [ext_resource type="PackedScene" uid="uid://6q0hwtqrco00" path="res://entities/playables/mercy/components/abilities/regeneration/playable_mercy_regeneration_ability_component.tscn" id="8_17od4"]
 [ext_resource type="PackedScene" uid="uid://b55x7ljcuehn" path="res://entities/playables/_shared/components/player_ui/playable_player_ui_component.tscn" id="8_44c1k"]
 [ext_resource type="PackedScene" uid="uid://3i8pvvnfmwpt" path="res://entities/playables/mercy/components/ultimate/playable_mercy_ultimate_component.tscn" id="9_gn2kn"]
-[ext_resource type="PackedScene" uid="uid://bbyivby1ww3gv" path="res://entities/playables/mercy/components/weapons/pistol/playable_mercy_pistol_component.tscn" id="10_5hgqe"]
+[ext_resource type="PackedScene" uid="uid://cgediktgifk5o" path="res://entities/playables/mercy/components/weapons/staff/playable_mercy_staff_weapon_component.tscn" id="10_5hgqe"]
+[ext_resource type="PackedScene" uid="uid://bk1gw2g44tr1p" path="res://entities/playables/mercy/components/weapons/_shared/manager/playable_mercy_weapons_manager_component.tscn" id="10_44c1k"]
+[ext_resource type="PackedScene" uid="uid://bbyivby1ww3gv" path="res://entities/playables/mercy/components/weapons/pistol/playable_mercy_pistol_component.tscn" id="12_53unh"]
+[ext_resource type="PackedScene" uid="uid://qhl1y4n4ys1k" path="res://entities/playables/mercy/components/abilities/guardian_angel/playable_mercy_guardian_angel_ability_component.tscn" id="14_53unh"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7cyin"]
 resource_local_to_scene = true
@@ -76,15 +79,22 @@ AnchorsToCheckIfEntityModelSeesAoE = [NodePath("ModelCenterAnchor")]
 
 [node name="Weapons" type="Node3D" parent="Components/Capabilities" unique_id=604703508]
 
-[node name="Staff" type="Node3D" parent="Components/Capabilities/Weapons" unique_id=1903898635]
+[node name="Manager" parent="Components/Capabilities/Weapons" unique_id=827602082 instance=ExtResource("10_44c1k")]
 
-[node name="Pistol" parent="Components/Capabilities/Weapons" unique_id=419362720 node_paths=PackedStringArray("PlayableMercy", "PlayerCameraComponent", "BulletSpawnPositionAnchorMarker3D") instance=ExtResource("10_5hgqe")]
+[node name="Staff" parent="Components/Capabilities/Weapons" unique_id=1776139651 node_paths=PackedStringArray("PlayableMercy", "PlayerCameraComponent", "HealthComponent", "WeaponsManagerComponent", "UltimateComponent") instance=ExtResource("10_5hgqe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0)
 PlayableMercy = NodePath("../../../..")
 PlayerCameraComponent = NodePath("../../../ForPlayer/PlayerCamera")
-BulletSpawnPositionAnchorMarker3D = NodePath("BulletSpawnPositionAnchorMarker3D")
+HealthComponent = NodePath("../../../InteractionWithGame/Health")
+WeaponsManagerComponent = NodePath("../Manager")
+UltimateComponent = NodePath("../../Ultimate")
+BeamRangeMeters = 1000.0
 
-[node name="BulletSpawnPositionAnchorMarker3D" type="Marker3D" parent="Components/Capabilities/Weapons/Pistol" unique_id=1919307691]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.61289513, 0, 0)
+[node name="Pistol" parent="Components/Capabilities/Weapons" unique_id=419362720 node_paths=PackedStringArray("PlayableMercy", "PlayerCameraComponent", "WeaponsManagerComponent") instance=ExtResource("12_53unh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0)
+PlayableMercy = NodePath("../../../..")
+PlayerCameraComponent = NodePath("../../../ForPlayer/PlayerCamera")
+WeaponsManagerComponent = NodePath("../Manager")
 
 [node name="PassiveAbilities" type="Node3D" parent="Components/Capabilities" unique_id=317685489]
 
@@ -95,13 +105,18 @@ UltimateComponent = NodePath("../../Ultimate")
 
 [node name="Abilities" type="Node3D" parent="Components/Capabilities" unique_id=2044689757]
 
-[node name="GuardianAngel" type="Node" parent="Components/Capabilities/Abilities" unique_id=326595775]
+[node name="GuardianAngel" parent="Components/Capabilities/Abilities" unique_id=1422024719 node_paths=PackedStringArray("PlayableMercy", "PlayerCameraComponent", "CharacterBodyUtilsComponent", "StaffWeaponComponent", "UltimateComponent") instance=ExtResource("14_53unh")]
+PlayableMercy = NodePath("../../../..")
+PlayerCameraComponent = NodePath("../../../ForPlayer/PlayerCamera")
+CharacterBodyUtilsComponent = NodePath("../../../PlayableCharacterBodyUtilsComponent")
+StaffWeaponComponent = NodePath("../../Weapons/Staff")
+UltimateComponent = NodePath("../../Ultimate")
+TargetFinderMaximumRangeMeters = 1000.0
 
 [node name="Resurrection" type="Node" parent="Components/Capabilities/Abilities" unique_id=1868400454]
 
 [node name="Ultimate" parent="Components/Capabilities" unique_id=2041019482 node_paths=PackedStringArray("CharacterBodyUtilsComponent") instance=ExtResource("9_gn2kn")]
 CharacterBodyUtilsComponent = NodePath("../../PlayableCharacterBodyUtilsComponent")
-DurationSeconds = 3.0
 
 [node name="UI" type="Control" parent="Components" unique_id=567258042]
 layout_mode = 3

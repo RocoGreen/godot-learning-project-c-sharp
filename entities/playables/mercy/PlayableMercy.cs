@@ -4,7 +4,7 @@ using Godot;
 
 namespace Game.Entities;
 
-[Tool]
+[GlobalClass, Tool]
 public partial class PlayableMercy : CharacterBody3D, IPlayable
 {
     private string _debugName = "Playable Mercy";

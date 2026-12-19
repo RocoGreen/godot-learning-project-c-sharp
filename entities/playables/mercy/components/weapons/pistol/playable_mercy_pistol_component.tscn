@@ -2,9 +2,26 @@
 
 [ext_resource type="Script" uid="uid://d11i78buugc3n" path="res://entities/playables/mercy/components/weapons/pistol/PlayableMercyPistolComponent.cs" id="1_r3164"]
 
-[node name="PlayableMercyPistolComponent" type="Node3D" unique_id=419362720 node_paths=PackedStringArray("FireRateTimer")]
+[sub_resource type="CylinderMesh" id="CylinderMesh_mmd3r"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_me8bm"]
+
+[node name="PlayableMercyPistolComponent" type="Node3D" unique_id=419362720 node_paths=PackedStringArray("MeshInstance", "BulletSpawnPositionAnchorMarker3D", "FireRateTimer")]
 script = ExtResource("1_r3164")
+MeshInstance = NodePath("MeshInstance3D")
+BulletSpawnPositionAnchorMarker3D = NodePath("BulletStartPositionAnchorMarker3D")
 FireRateTimer = NodePath("FireRateTimer")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=268734006]
+transform = Transform3D(0.2, 0, 0, 0, -8.742278e-09, 0.2, 0, -0.2, -8.742278e-09, 0, 0, 0)
+mesh = SubResource("CylinderMesh_mmd3r")
+
+[node name="Muzzle" type="MeshInstance3D" parent="MeshInstance3D" unique_id=1673724539]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 1.0294554, 4.499892e-08)
+mesh = SubResource("TorusMesh_me8bm")
+
+[node name="BulletStartPositionAnchorMarker3D" type="Marker3D" parent="." unique_id=2051939500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.21814182)
 
 [node name="FireRateTimer" type="Timer" parent="." unique_id=1995836168]
 one_shot = true

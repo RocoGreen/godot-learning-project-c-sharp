@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://qhl1y4n4ys1k"]
+
+[ext_resource type="Script" uid="uid://cnxjtw4uvaoi2" path="res://entities/playables/mercy/components/abilities/guardian_angel/PlayableMercyGuardianAngelAbilityComponent.cs" id="1_fkcsl"]
+
+[node name="PlayableMercyGuardianAngelAbilityComponent" type="Node" unique_id=1422024719 node_paths=PackedStringArray("TargetFinderRayCast")]
+script = ExtResource("1_fkcsl")
+TargetFinderRayCast = NodePath("TargetFinderRayCast")
+
+[node name="TargetFinderRayCast" type="RayCast3D" parent="." unique_id=2092963386]
+top_level = true
+enabled = false
+exclude_parent = false
+target_position = Vector3(0, 0, 0)

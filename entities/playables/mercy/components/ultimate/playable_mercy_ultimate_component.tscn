@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" uid="uid://c1m3mx5l4dykt" path="res://entities/playables/mercy/components/ultimate/PlayableMercyUltimateComponent.cs" id="1_nphxv"]
 
-[node name="PlayableMercyUltimateComponent" type="Node" unique_id=2041019482 node_paths=PackedStringArray("StartDelayTimer", "DurationTimer")]
+[node name="PlayableMercyUltimateComponent" type="Node" unique_id=2041019482 node_paths=PackedStringArray("ActivationTimeTimer", "DurationTimer")]
 script = ExtResource("1_nphxv")
-StartDelayTimer = NodePath("StartDelayTimer")
+ActivationTimeTimer = NodePath("ActivationTimeTimer")
 DurationTimer = NodePath("DurationTimer")
 
-[node name="StartDelayTimer" type="Timer" parent="." unique_id=1004455763]
+[node name="ActivationTimeTimer" type="Timer" parent="." unique_id=1004455763]
 one_shot = true
 
 [node name="DurationTimer" type="Timer" parent="." unique_id=1328337668]
