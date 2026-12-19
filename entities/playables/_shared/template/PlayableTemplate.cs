@@ -54,7 +54,7 @@ public partial class PlayableTemplate : CharacterBody3D, IPlayable
 
     public override string[] _GetConfigurationWarnings()
     {
-        return EntityUtils.GetConfigurationWarnings(this, true);
+        return EntityUtils.GetConfigurationWarnings(this);
     }
 
     private void OnPropertyUpdatedInEditorInspector(string property)

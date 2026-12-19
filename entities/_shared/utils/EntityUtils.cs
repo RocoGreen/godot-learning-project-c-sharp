@@ -5,7 +5,7 @@ namespace Game.Entities;
 
 public static class EntityUtils
 {
-    public static string[] GetConfigurationWarnings(IEntity ofEntity, bool ignoreInvalidTeam = false)
+    public static string[] GetConfigurationWarnings(IEntity ofEntity)
     {
         List<string> warnings = [];
 
@@ -14,7 +14,7 @@ public static class EntityUtils
             warnings.Add("Property `DebugName` is an empty string.");
         }
 
-        if (ofEntity.Team == EntityTeam.InvalidTeam & !ignoreInvalidTeam)
+        if (ofEntity.Team is EntityTeam.InvalidTeam)
         {
             warnings.Add("Property `Team` is `EntityTeam.InvalidTeam`.");
         }
