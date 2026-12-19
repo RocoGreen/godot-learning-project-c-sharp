@@ -195,7 +195,7 @@ public partial class PlayableMercyGuardianAngelAbilityComponent : Node
             return;
         }
 
-        IEntity targetEntity = null;
+        IEntity targetEntity;
         IEntity entityPlayerAimsAt = GetEntityPlayerAimsAt();
 
         if (entityPlayerAimsAt is not null)
@@ -206,12 +206,12 @@ public partial class PlayableMercyGuardianAngelAbilityComponent : Node
         {
             targetEntity = StaffWeaponComponent.BeamTargetEntity;
         }
-
-        if (targetEntity is null)
+        else
         {
             return;
         }
-        else if (targetEntity == StaffWeaponComponent.BeamTargetEntity)
+
+        if (targetEntity == StaffWeaponComponent.BeamTargetEntity)
         {
             TargetFinderRayCast.CollisionMask = CollisionMaskLibrary.Entities;
 
