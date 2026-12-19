@@ -6,13 +6,7 @@ namespace Game.Entities.Playables.Mercy.Components.Weapons.Pistol;
 
 public partial class PlayableMercyPistolBullet : ProjectileBullet
 {
-    public PlayableMercyPistolBullet()
-    {
-        Launched += OnLaunched;
-        Collided += OnCollided;
-    }
-
-    private static readonly PackedScene BulletPackedScene = GD.Load<PackedScene>("res://entities/playables/mercy/components/weapons/pistol/bullet/playable_mercy_pistol_bullet.tscn");
+    private static readonly PackedScene BulletPackedScene = GD.Load<PackedScene>("uid://c7il2vsi83jb6");
 
     private PlayableMercy PlayableMercy { get; set; }
 
@@ -35,6 +29,18 @@ public partial class PlayableMercyPistolBullet : ProjectileBullet
         bullet.LifetimeSeconds = lifetimeSeconds;
 
         return bullet;
+    }
+
+    public override void _EnterTree()
+    {
+        Launched += OnLaunched;
+        Collided += OnCollided;
+    }
+
+    public override void _ExitTree()
+    {
+        Launched -= OnLaunched;
+        Collided -= OnCollided;
     }
 
     private async void OnLaunched() 
@@ -68,9 +74,9 @@ public partial class PlayableMercyPistolBullet : ProjectileBullet
             }
 
             var healthDamageRequest = new EntityHealthDamageRequest(
-                10.0f,
+                DamagePerHit,
                 PlayableMercy,
-                new EntityHealthChangeRequesterSource()
+                EntityHealthChangeRequesterSource.Placeholder
             );
 
             if (!colliderEntity.HealthComponent.CanRequestDamage(healthDamageRequest)) 
