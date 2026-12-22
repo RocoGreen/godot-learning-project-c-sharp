@@ -8,19 +8,13 @@ namespace Game.Entities.Components.Health;
 public partial class EntityHealthComponent : Node
 {
     [Signal]
-    public delegate void HealthChangedEventHandler(float oldHealth, float newHealth);
+    public delegate void HealthChangedEventHandler(EntityHealthChangeInfo healthChangeInfo);
 
     [Signal]
-    public delegate void HealedEventHandler(
-        float finalAmount, float oldHealth, 
-        float newHealth, EntityHealthHealingRequest request
-    );
+    public delegate void HealedEventHandler(EntityHealingInfo healingInfo);
  
     [Signal]
-    public delegate void DamagedEventHandler(
-        float finalAmount, float oldHealth, 
-        float newHealth, EntityHealthDamageRequest request
-    );
+    public delegate void DamagedEventHandler(EntityDamageInfo damageInfo);
 
     [ExportGroup("Health Settings")]
     [Export]
@@ -134,8 +128,15 @@ public partial class EntityHealthComponent : Node
 
         float finalAmount = newHealth - oldHealth;
 
-        EmitSignal(SignalName.HealthChanged, oldHealth, newHealth);
-        EmitSignal(SignalName.Healed, finalAmount, oldHealth, newHealth, byRequest);
+        var healingInfo = new EntityHealingInfo(
+            finalAmount,
+            oldHealth,
+            newHealth,
+            byRequest
+        );
+
+        EmitSignal(SignalName.HealthChanged, healingInfo);
+        EmitSignal(SignalName.Healed, healingInfo);
     }
 
     public void Damage(EntityHealthDamageRequest byRequest)
@@ -158,8 +159,15 @@ public partial class EntityHealthComponent : Node
 
         float finalAmount = oldHealth - newHealth;
 
-        EmitSignal(SignalName.HealthChanged, oldHealth, newHealth);
-        EmitSignal(SignalName.Damaged, finalAmount, oldHealth, newHealth, byRequest);
+        var damageInfo = new EntityDamageInfo(
+            finalAmount,
+            oldHealth,
+            newHealth,
+            byRequest
+        );
+
+        EmitSignal(SignalName.HealthChanged, damageInfo);
+        EmitSignal(SignalName.Damaged, damageInfo);
     }
 
     public bool CanRequestHeal(EntityHealthHealingRequest request)
@@ -264,10 +272,7 @@ public partial class EntityHealthComponent : Node
         }
     }
     
-    private void OnHealed(
-        float finalAmount, float oldHealth, 
-        float newHealth, EntityHealthHealingRequest request
-    )
+    private void OnHealed(EntityHealingInfo healingInfo)
     {
         if (EntityBody is null)
         {
@@ -283,17 +288,14 @@ public partial class EntityHealthComponent : Node
 
         GD.Print(
 			"=== ENTITY HEALED DEBUG ===\n" +
-			$"- Healer: {request.FromEntity.DebugName}\n" +
+			$"- Healer: {healingInfo.ByRequest.FromEntity.DebugName}\n" +
 			$"- Receiver: {entity.DebugName}\n" +
-			$"- Healing received: {finalAmount}\n" +
+			$"- Healing received: {healingInfo.FinalAmount}\n" +
 			$"- Current health: {CurrentHealth} / {MaximumHealth}\n\n"
 	    );
     }
 
-    private void OnDamaged(
-        float finalAmount, float oldHealth, 
-        float newHealth, EntityHealthDamageRequest request
-    )
+    private void OnDamaged(EntityDamageInfo damageInfo)
     {
         if (EntityBody is null)
         {
@@ -309,9 +311,9 @@ public partial class EntityHealthComponent : Node
 
         GD.Print(
 			"=== ENTITY DAMAGED DEBUG ===\n" +
-			$"- Attacker: {request.FromEntity.DebugName}\n" +
+			$"- Attacker: {damageInfo.ByRequest.FromEntity.DebugName}\n" +
 			$"- Attacked: {entity.DebugName}\n" +
-			$"- Damage taken: {finalAmount}\n" +
+			$"- Damage taken: {damageInfo.FinalAmount}\n" +
 			$"- Current health: {CurrentHealth} / {MaximumHealth}\n\n"
 	    );
     }

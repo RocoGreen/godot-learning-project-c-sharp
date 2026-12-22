@@ -365,7 +365,7 @@ public partial class EntityHealthBar3DComponent : Node3D
         }
     }
 
-    private void OnHealthChanged(float oldHealth, float newHealth) 
+    private void OnHealthChanged(EntityHealthChangeInfo healthChangeInfo) 
     {
         UpdateProgressBar3DAndHealthLabel3D();
     }
