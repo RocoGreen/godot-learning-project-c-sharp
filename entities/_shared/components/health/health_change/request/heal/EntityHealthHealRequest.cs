@@ -1,6 +1,6 @@
 namespace Game.Entities.Components.Health;
 
-public partial class EntityHealthHealingRequest(
+public partial class EntityHealthHealRequest(
     float amount,
 
     IEntity fromEntity,

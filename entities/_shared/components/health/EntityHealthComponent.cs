@@ -11,10 +11,10 @@ public partial class EntityHealthComponent : Node
     public delegate void HealthChangedEventHandler(EntityHealthChangeInfo healthChangeInfo);
 
     [Signal]
-    public delegate void HealedEventHandler(EntityHealingInfo healingInfo);
+    public delegate void HealedEventHandler(EntityHealthHealInfo healthHealInfo);
  
     [Signal]
-    public delegate void DamagedEventHandler(EntityDamageInfo damageInfo);
+    public delegate void DamagedEventHandler(EntityHealthDamageInfo healthDamageInfo);
 
     [ExportGroup("Health Settings")]
     [Export]
@@ -108,11 +108,17 @@ public partial class EntityHealthComponent : Node
         Damaged -= OnDamaged;
     }
 
-    public void Heal(EntityHealthHealingRequest byRequest)
+    public bool Heal(EntityHealthHealRequest byRequest)
     {
+        if (EntityBody is not IEntity entity)
+        {
+            GD.PushError("Property `EntityBody` is not an `IEntity`.");
+            return false;
+        }
+
         if (!CanRequestHeal(byRequest)) 
         {
-            return;
+            return false;
         }
 
         float oldHealth = CurrentHealth;
@@ -121,29 +127,38 @@ public partial class EntityHealthComponent : Node
         if (oldHealth == newHealth) 
         {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
-            return;
+            return false;
         }
 
         CurrentHealth = newHealth;
 
         float finalAmount = newHealth - oldHealth;
 
-        var healingInfo = new EntityHealingInfo(
+        var healthHealInfo = new EntityHealthHealInfo(
+            entity,
             finalAmount,
             oldHealth,
             newHealth,
             byRequest
         );
 
-        EmitSignal(SignalName.HealthChanged, healingInfo);
-        EmitSignal(SignalName.Healed, healingInfo);
+        EmitSignal(SignalName.HealthChanged, healthHealInfo);
+        EmitSignal(SignalName.Healed, healthHealInfo);
+        
+        return true;
     }
 
-    public void Damage(EntityHealthDamageRequest byRequest)
+    public bool Damage(EntityHealthDamageRequest byRequest)
     {
+        if (EntityBody is not IEntity entity)
+        {
+            GD.PushError("Property `EntityBody` is not an `IEntity`.");
+            return false;
+        }
+
         if (!CanRequestDamage(byRequest)) 
         {
-            return;
+            return false;
         }
 
         float oldHealth = CurrentHealth;
@@ -152,25 +167,28 @@ public partial class EntityHealthComponent : Node
         if (oldHealth == newHealth) 
         {
             GD.PushError("Local variables `oldHealth` and `newHealth` are equal.");
-            return;
+            return false;
         }
 
         CurrentHealth = newHealth;
 
         float finalAmount = oldHealth - newHealth;
 
-        var damageInfo = new EntityDamageInfo(
+        var healthDamageInfo = new EntityHealthDamageInfo(
+            entity,
             finalAmount,
             oldHealth,
             newHealth,
             byRequest
         );
 
-        EmitSignal(SignalName.HealthChanged, damageInfo);
-        EmitSignal(SignalName.Damaged, damageInfo);
+        EmitSignal(SignalName.HealthChanged, healthDamageInfo);
+        EmitSignal(SignalName.Damaged, healthDamageInfo);
+        
+        return true;
     }
 
-    public bool CanRequestHeal(EntityHealthHealingRequest request)
+    public bool CanRequestHeal(EntityHealthHealRequest request)
     {
         if (request is null)
         {
@@ -272,7 +290,7 @@ public partial class EntityHealthComponent : Node
         }
     }
     
-    private void OnHealed(EntityHealingInfo healingInfo)
+    private void OnHealed(EntityHealthHealInfo healthHealInfo)
     {
         if (EntityBody is null)
         {
@@ -288,14 +306,14 @@ public partial class EntityHealthComponent : Node
 
         GD.Print(
 			"=== ENTITY HEALED DEBUG ===\n" +
-			$"- Healer: {healingInfo.ByRequest.FromEntity.DebugName}\n" +
+			$"- Healer: {healthHealInfo.ByRequest.FromEntity.DebugName}\n" +
 			$"- Receiver: {entity.DebugName}\n" +
-			$"- Healing received: {healingInfo.FinalAmount}\n" +
+			$"- Healing received: {healthHealInfo.FinalAmount}\n" +
 			$"- Current health: {CurrentHealth} / {MaximumHealth}\n\n"
 	    );
     }
 
-    private void OnDamaged(EntityDamageInfo damageInfo)
+    private void OnDamaged(EntityHealthDamageInfo healthDamageInfo)
     {
         if (EntityBody is null)
         {
@@ -311,9 +329,9 @@ public partial class EntityHealthComponent : Node
 
         GD.Print(
 			"=== ENTITY DAMAGED DEBUG ===\n" +
-			$"- Attacker: {damageInfo.ByRequest.FromEntity.DebugName}\n" +
+			$"- Attacker: {healthDamageInfo.ByRequest.FromEntity.DebugName}\n" +
 			$"- Attacked: {entity.DebugName}\n" +
-			$"- Damage taken: {damageInfo.FinalAmount}\n" +
+			$"- Damage taken: {healthDamageInfo.FinalAmount}\n" +
 			$"- Current health: {CurrentHealth} / {MaximumHealth}\n\n"
 	    );
     }

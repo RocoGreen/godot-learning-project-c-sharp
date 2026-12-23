@@ -3,12 +3,15 @@ using Godot;
 namespace Game.Entities.Components.Health;
 
 [GlobalClass]
-public partial class EntityDamageInfo(
+public partial class EntityHealthDamageInfo(
+    IEntity receiverEntity,
+
     float finalAmount,
     float oldHealth,
     float newHealth,
+
     EntityHealthDamageRequest byRequest
-) : EntityHealthChangeInfo(finalAmount, oldHealth, newHealth, byRequest)
+) : EntityHealthChangeInfo(receiverEntity, finalAmount, oldHealth, newHealth, byRequest)
 {
     public EntityHealthDamageRequest ByDamageRequest => byRequest;
 }
